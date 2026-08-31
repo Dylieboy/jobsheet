@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Submission | Innovate Engineering Solutions</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="app.css" rel="stylesheet">
+</head>
+<body class="bg-light" data-page="new-submission.html">
+  <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-gear-wide-connected me-2"></i>IES Field App</a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse mt-2" id="appNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
+          <li class="nav-item"><a class="nav-link active fw-bold" href="new-submission.html">1. Job Sheet</a></li>
+          <li class="nav-item"><a class="nav-link" href="risk-assessment.html">2. Pre-Work & Risk Assessment</a></li>
+          <li class="nav-item"><a class="nav-link" href="jsa.html">3. Job Safety Assessment (JSA)</a></li>
+          <li class="nav-item"><a class="nav-link" href="approvals.html">4. Approvals & Completion</a></li>
+          <li class="nav-item"><a class="nav-link" href="timesheet.html">5. Time Sheet</a></li>
+          <li class="nav-item"><a class="nav-link" href="consumables.html">6. Consumables & Parts</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <main class="container my-3">
+    <div class="card shadow-sm border-0 rounded-3">
+      <div class="card-header bg-white border-bottom py-3 text-center">
+        <h5 class="text-primary mb-0 fw-bold">Innovate Engineering Solutions Ltd</h5>
+        <small class="text-muted fw-bold">NEW JOB SHEET</small>
+      </div>
+      <div class="card-body">
+        <form>
+          <div class="row g-3">
+            <div class="col-6"><label class="form-label fw-semibold small">Date</label><input name="date" type="date" class="form-control form-control-lg"></div>
+            <div class="col-6"><label class="form-label fw-semibold small">INV NO.</label><input name="invoice" type="text" class="form-control form-control-lg" placeholder="e.g. INV-2026"></div>
+            <div class="col-12"><label class="form-label fw-semibold small">Customer</label><input name="customer" type="text" class="form-control form-control-lg" value="FULTON HOGAN HASTINGS"></div>
+            <div class="col-12"><label class="form-label fw-semibold small">Site Location</label><input name="location" type="text" class="form-control form-control-lg" value="HASTINGS"></div>
+            <div class="col-12"><label class="form-label fw-semibold small">Contact</label><input name="contact" type="text" class="form-control form-control-lg" value="DION VAN LAAR"></div>
+            <div class="col-12"><label class="form-label fw-semibold small">Job Description</label><textarea name="description" class="form-control" rows="8" placeholder="Enter full job description details here..."></textarea></div>
+          </div>
+          <div class="d-grid gap-2 page-end"><a href="risk-assessment.html" class="btn btn-primary btn-lg py-3 fw-bold">Next: Site Risk Assessment <i class="bi bi-arrow-right ms-1"></i></a></div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

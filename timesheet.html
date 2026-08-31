@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time Sheet | Innovate Engineering Solutions</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="app.css" rel="stylesheet">
+</head>
+<body class="bg-light" data-page="timesheet.html">
+
+  <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-gear-wide-connected me-2"></i>IES Field App
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse mt-2" id="appNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
+          <li class="nav-item"><a class="nav-link" href="index.html">📋 1. Job Sheet</a></li>
+          <li class="nav-item"><a class="nav-link" href="risk-assessment.html">⚠️ 2. Pre-Work & Risk Assessment</a></li>
+          <li class="nav-item"><a class="nav-link" href="jsa.html">🛡️ 3. Job Safety Assessment (JSA)</a></li>
+          <li class="nav-item"><a class="nav-link" href="approvals.html">✍️ 4. Approvals & Completion</a></li>
+          <li class="nav-item"><a class="nav-link active fw-bold" href="timesheet.html">⏱️ 5. Time Sheet</a></li>
+          <li class="nav-item"><a class="nav-link" href="consumables.html">📦 6. Consumables & Parts</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold text-primary mb-0">TIME SHEET</h5>
+      <button class="btn btn-sm btn-outline-primary fw-semibold" id="addTimeRow">
+        <i class="bi bi-plus-lg me-1"></i> Add Entry
+      </button>
+    </div>
+
+    <div id="timesheetEntries"></div>
+
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <span class="fw-bold text-dark">TOTAL LABOUR HOURS</span>
+        <span class="fw-bold fs-4 text-primary" id="totalHours">0.0 hrs</span>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2 page-end">
+      <a href="consumables.html" class="btn btn-primary btn-lg py-3 fw-bold">
+        Next: Consumables & Parts <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const container = document.getElementById('timesheetEntries');
+
+    function createRow() {
+      const card = document.createElement('div');
+      card.className = "card shadow-sm border-0 rounded-3 mb-3";
+      card.innerHTML = `
+        <div class="card-body">
+          <div class="mb-2">
+            <label class="form-label small text-muted mb-0">Employee</label>
+            <input type="text" class="form-control form-control-sm">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small text-muted mb-0">Description</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Work description">
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small text-muted mb-0">On Site Start (24-hour)</label>
+              <input type="time" class="form-control form-control-sm start-time" step="60" inputmode="numeric">
+            </div>
+            <div class="col-6">
+              <label class="form-label small text-muted mb-0">On Site Finish (24-hour)</label>
+              <input type="time" class="form-control form-control-sm finish-time" step="60" inputmode="numeric">
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox">
+              <label class="form-check-label small">Round trip (tick)</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox">
+              <label class="form-check-label small">1 Hr additional travel (tick)</label>
+            </div>
+          </div>
+        </div>`;
+      container.appendChild(card);
+    }
+
+    createRow();
+    createRow();
+
+    function calculateTotalHours() {
+      let totalMinutes = 0;
+      container.querySelectorAll('.card').forEach((row) => {
+        const start = row.querySelector('.start-time').value;
+        const finish = row.querySelector('.finish-time').value;
+        if (start && finish) {
+          const [startHour, startMinute] = start.split(':').map(Number);
+          const [finishHour, finishMinute] = finish.split(':').map(Number);
+          let minutes = (finishHour * 60 + finishMinute) - (startHour * 60 + startMinute);
+          if (minutes < 0) minutes += 24 * 60;
+          totalMinutes += minutes;
+        }
+        if (row.querySelector('input[type="checkbox"]:last-of-type').checked) totalMinutes += 60;
+      });
+      document.getElementById('totalHours').textContent = `${(totalMinutes / 60).toFixed(1)} hrs`;
+      saveDraft();
+    }
+
+    container.addEventListener('input', calculateTotalHours);
+    container.addEventListener('change', calculateTotalHours);
+    document.addEventListener('DOMContentLoaded', calculateTotalHours);
+    calculateTotalHours();
+
+    document.getElementById('addTimeRow').addEventListener('click', createRow);
+  </script>
+</body>
+</html>

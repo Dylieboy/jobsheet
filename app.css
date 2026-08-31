@@ -1,0 +1,110 @@
+/* Shared touch and responsive presentation for the field app. */
+:root {
+  --yes: #087f5b;
+  --yes-dark: #056044;
+  --no: #c92a2a;
+  --no-dark: #a61e1e;
+  --ink: #17202a;
+}
+
+body {
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+.page-end {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-top: 1px solid #dee2e6;
+}
+
+.page-end .btn {
+  min-height: 52px;
+}
+
+.btn-check + label {
+  min-width: 76px;
+  min-height: 44px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.btn-check + .btn-outline-success {
+  color: var(--yes);
+  border-color: var(--yes);
+}
+
+.btn-check:checked + .btn-outline-success {
+  background-color: var(--yes) !important;
+  border-color: var(--yes-dark) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, .2);
+}
+
+.btn-check + .btn-outline-danger {
+  color: var(--no);
+  border-color: var(--no);
+}
+
+.btn-check:checked + .btn-outline-danger,
+.btn-check:checked + .btn-outline-secondary {
+  background-color: var(--no) !important;
+  border-color: var(--no-dark) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 3px rgba(201, 42, 42, .2);
+}
+
+.btn-check:focus-visible + label {
+  outline: 3px solid #74c0fc;
+  outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+  main.container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  .list-group-item > .d-flex.justify-content-between,
+  .list-group-item.d-flex.justify-content-between {
+    align-items: stretch !important;
+    flex-direction: column;
+    gap: .7rem;
+  }
+
+  .list-group-item .btn-group,
+  .btn-group.w-100 {
+    width: 100%;
+  }
+
+  .list-group-item .btn-group .btn,
+  .btn-group.w-100 .btn {
+    flex: 1 1 50%;
+  }
+
+  .row > [class*="col-"] {
+    min-width: 0;
+  }
+
+  .navbar-brand {
+    font-size: 1rem;
+  }
+
+  .modal-dialog {
+    margin: .75rem;
+  }
+}
+
+@media (min-width: 576px) {
+  .btn-check + label {
+    min-width: 82px;
+  }
+}

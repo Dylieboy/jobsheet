@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submissions | Innovate Engineering Solutions</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="app.css" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 10mm; }
+    @media print { .no-print { display: none !important; } body { background: #fff !important; } .report-page { page-break-after: always; break-after: page; min-height: 265mm; overflow: hidden; } .report-page:last-child { page-break-after: auto; break-after: auto; } .report-page main { margin: 0 !important; max-width: none; } .report-page .card { box-shadow: none !important; } .report-page input, .report-page textarea, .report-page select { background: #fff !important; } .report-page a.btn { display: none !important; } }
+  </style>
+</head>
+<body class="bg-light" data-page="submissions.html">
+  <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm no-print">
+    <div class="container-fluid"><a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-gear-wide-connected me-2"></i>IES Field App</a></div>
+  </nav>
+  <main class="container my-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print">
+      <div><h1 class="h4 fw-bold mb-1">All submissions</h1><p class="text-muted mb-0">Saved on this device</p></div>
+      <div class="d-flex gap-2"><button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / PDF</button><a class="btn btn-primary" href="new-submission.html"><i class="bi bi-plus-lg me-1"></i>New submission</a></div>
+    </div>
+    <div id="submissionList"></div>
+    <section id="printReport" class="d-none"></section>
+  </main>
+  <script>
+    const list = document.getElementById('submissionList');
+    const printReport = document.getElementById('printReport');
+    let submissions = JSON.parse(localStorage.getItem('iesJobSheetSubmissions') || '[]');
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[character]));
+    const prettyKey = (key) => key.replace(/[-_]/g, ' ').replace(/([A-Z])/g, ' $1').replace(/\b\w/g, (character) => character.toUpperCase());
+    function renderReport(submission) {
+      const sections = Object.entries(submission.draft || {}).map(([page, savedPage]) => {
+        const title = page.replace('.html', '').replace(/-/g, ' ');
+        if (savedPage.snapshot) return `<section class="report-page"><h2 class="h5 text-primary text-capitalize mb-3">${escapeHtml(title)}</h2>${savedPage.snapshot}</section>`;
+        const fields = savedPage.fields || savedPage;
+        return `<section class="report-page"><h2 class="h5 text-primary text-capitalize mb-3">${escapeHtml(title)}</h2>${Object.entries(fields).map(([key, value]) => `<p class="mb-1"><strong>${prettyKey(key)}:</strong> ${escapeHtml(value === true ? 'Yes' : value === false ? 'No' : value || 'Not completed')}</p>`).join('')}</section>`;
+      }).join('');
+      printReport.innerHTML = `<section class="report-page"><div class="report-header mb-4"><h1 class="h3">Innovate Engineering Solutions Ltd</h1><p class="mb-1">Completed job submission</p><small>Submitted ${new Date(submission.createdAt).toLocaleString()}</small></div></section>${sections}`;
+      list.classList.add('d-none');
+      document.querySelector('.no-print').classList.add('d-none');
+      printReport.classList.remove('d-none');
+      window.print();
+      window.onafterprint = () => { printReport.classList.add('d-none'); list.classList.remove('d-none'); document.querySelector('.no-print').classList.remove('d-none'); };
+    }
+    window.deleteSubmission = (id) => { if (!confirm('Delete this submission?')) return; submissions = submissions.filter((submission) => submission.id !== id); localStorage.setItem('iesJobSheetSubmissions', JSON.stringify(submissions)); renderList(); };
+    window.printOneSubmission = (id) => renderReport(submissions.find((submission) => submission.id === id));
+    function renderList() {
+      if (!submissions.length) {
+        list.innerHTML = '<div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><i class="bi bi-inbox fs-1 text-muted"></i><h2 class="h5 mt-3">No submissions yet</h2><p class="text-muted">Completed job sheets will appear here.</p><a class="btn btn-primary" href="new-submission.html">Start a new submission</a></div></div>';
+        return;
+      }
+      list.innerHTML = submissions.map((submission) => `<article class="card border-0 shadow-sm mb-3"><div class="card-body"><div class="d-flex flex-wrap gap-2 justify-content-between align-items-start"><div><h2 class="h5 mb-1">${escapeHtml(submission.customer)}</h2><p class="text-muted mb-1">${escapeHtml(submission.location)} &middot; ${escapeHtml(submission.invoice)}</p><small class="text-muted">Submitted ${new Date(submission.createdAt).toLocaleString()}</small></div><div class="d-flex gap-2 no-print"><button class="btn btn-outline-secondary" onclick="printOneSubmission('${submission.id}')"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</button><button class="btn btn-outline-danger" onclick="deleteSubmission('${submission.id}')" aria-label="Delete submission"><i class="bi bi-trash"></i></button></div></div></div></article>`).join('');
+    }
+    renderList();
+  </script>
+</body>
+</html>

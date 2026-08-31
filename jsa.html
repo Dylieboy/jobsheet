@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSA | Innovate Engineering Solutions</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="app.css" rel="stylesheet">
+</head>
+<body class="bg-light" data-page="jsa.html">
+
+  <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-gear-wide-connected me-2"></i>IES Field App
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse mt-2" id="appNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
+          <li class="nav-item"><a class="nav-link" href="index.html">📋 1. Job Sheet</a></li>
+          <li class="nav-item"><a class="nav-link" href="risk-assessment.html">⚠️ 2. Pre-Work & Risk Assessment</a></li>
+          <li class="nav-item"><a class="nav-link active fw-bold" href="jsa.html">🛡️ 3. Job Safety Assessment (JSA)</a></li>
+          <li class="nav-item"><a class="nav-link" href="approvals.html">✍️ 4. Approvals & Completion</a></li>
+          <li class="nav-item"><a class="nav-link" href="timesheet.html">⏱️ 5. Time Sheet</a></li>
+          <li class="nav-item"><a class="nav-link" href="consumables.html">📦 6. Consumables & Parts</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-3">
+    <!-- Header -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-header bg-white fw-bold text-primary">
+        JOB SAFETY ASSESSMENT (JSA)
+      </div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-12">
+            <label class="form-label small text-muted">Name</label>
+            <input type="text" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label small text-muted">Authorised by</label>
+            <input type="text" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label small text-muted">Date</label>
+            <input type="date" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted">Job Description</label>
+            <textarea class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JSA Steps Container -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="fw-bold mb-0 text-dark">Risk Management Steps</h6>
+      <button class="btn btn-sm btn-outline-primary fw-semibold" id="addJsaBtn">
+        <i class="bi bi-plus-circle me-1"></i> Add Step
+      </button>
+    </div>
+
+    <div id="jsaList"></div>
+
+    <!-- Risk Evaluation Section -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-header bg-white fw-bold">Control Evaluation & Action</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Is the risk adequately controlled? (No further action required)</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="ctrl_adequacy" id="ctrl_y" checked>
+            <label class="btn btn-outline-success" for="ctrl_y">YES</label>
+            <input type="radio" class="btn-check" name="ctrl_adequacy" id="ctrl_n">
+            <label class="btn btn-outline-danger" for="ctrl_n">NO</label>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Is the risk inadequately controlled? (Further action required below)</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="ctrl_inadequacy" id="in_y">
+            <label class="btn btn-outline-danger" for="in_y">YES</label>
+            <input type="radio" class="btn-check" name="ctrl_inadequacy" id="in_n" checked>
+            <label class="btn btn-outline-secondary" for="in_n">NO</label>
+          </div>
+        </div>
+
+        <div class="border rounded p-2 bg-light">
+          <h6 class="fw-bold small text-muted mb-2">Further Actions Required</h6>
+          <div class="mb-2">
+            <input type="text" class="form-control form-control-sm" placeholder="Action to be taken">
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="text" class="form-control form-control-sm" placeholder="Responsible person">
+            </div>
+            <div class="col-6">
+              <input type="date" class="form-control form-control-sm" placeholder="Completion date">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2 page-end">
+      <a href="approvals.html" class="btn btn-primary btn-lg py-3 fw-bold">
+        Next: Employee Sign-offs <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const fullJsaData = [
+      { step: 1, name: "Complete hazardous work permit", hazard: "Moving Machinery", init: 45, context: "Live Access Required", controls: "Complete Job Safety Assessment", res: 20 },
+      { step: 2, name: "Fault finding / Isolation", hazard: "Accidental startup", init: 45, context: "Uncontrolled Energies", controls: "Lock out as per lock out procedures", res: 20 },
+      { step: 3, name: "Investigation of problems with machinery", hazard: "Crushing / Moving Machinery", init: 60, context: "Bodily harm due to machine start up", controls: "Remove keys. Person investigating to hold key. Investigation sign to be placed", res: 20 },
+      { step: 4, name: "Remove guards on machinery", hazard: "Material Handling", init: 30, context: "Sharp corners and edges", controls: "Place guards flat on floor, barricade off area", res: 15 },
+      { step: 5, name: "Carry out servicing and repairs", hazard: "Heavy lifting / Sprains / Strains", init: 60, context: "No hearing protection", controls: "Make use of buddy system / Use knees to lift, not back", res: 20 },
+      { step: 6, name: "Cutting / Grinding with Angle Grinder", hazard: "Hearing damage / Fire from sparks / Burns / Electrocution", init: 40, context: "No fire watch / No PPE / No pre-start inspections", controls: "Use hearing protection. Use fire watch. Cover with fire blanket & monitor 30 mins. Wear correct PPE. Angle grinder pre-check.", res: 20 },
+      { step: 7, name: "Oxy heating / cutting", hazard: "Fire / Leaking gases", init: 40, context: "No protection / fire watch / No pre-inspections", controls: "Make use of fire watch. Cover with fire blanket. Inspect cylinders for leaks with gas testing liquid. Use flashback arresters", res: 20 },
+      { step: 8, name: "Welding", hazard: "Fire from sparks / Electrocution / Arc flash / Burns", init: 40, context: "No fire watch / Improper earthing / No PPE", controls: "Fire watch. Cover with fire blanket. Check all leads. Welding helmet to NZ standards. Inform workers. Use welding screens.", res: 20 }
+    ];
+
+    const jsaList = document.getElementById('jsaList');
+
+    function renderJsaItems() {
+      jsaList.innerHTML = fullJsaData.map((item, index) => `
+        <div class="card shadow-sm border-0 rounded-3 mb-3">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+            <span class="fw-bold text-primary">Step ${item.step}</span>
+            <span class="badge bg-secondary">Residual Risk: ${item.res}</span>
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <label class="form-label small text-muted mb-0">Job Step</label>
+              <input type="text" class="form-control form-control-sm fw-semibold" value="${item.name}">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small text-muted mb-0">Identified Hazard</label>
+              <input type="text" class="form-control form-control-sm" value="${item.hazard}">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-8">
+                <label class="form-label small text-muted mb-0">Risk Context</label>
+                <input type="text" class="form-control form-control-sm" value="${item.context}">
+              </div>
+              <div class="col-4">
+                <label class="form-label small text-muted mb-0">Initial Risk</label>
+                <input type="number" class="form-control form-control-sm bg-warning-subtle fw-bold" value="${item.init}">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small text-muted mb-0">Required Controls</label>
+              <textarea class="form-control form-control-sm" rows="2">${item.controls}</textarea>
+            </div>
+            <div>
+              <label class="form-label small text-muted mb-0">Residual Risk Score</label>
+              <input type="number" class="form-control form-control-sm bg-success-subtle fw-bold" value="${item.res}">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderJsaItems();
+
+    document.getElementById('addJsaBtn').addEventListener('click', () => {
+      const newStepNum = fullJsaData.length + 1;
+      fullJsaData.push({
+        step: newStepNum,
+        name: "",
+        hazard: "",
+        init: 20,
+        context: "",
+        controls: "",
+        res: 5
+      });
+      renderJsaItems();
+    });
+  </script>
+</body>
+</html>
