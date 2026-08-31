@@ -7,6 +7,17 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <link href="app.css" rel="stylesheet">
+  <style>
+    /* Prevent page scrolling while drawing on mobile / touch devices */
+    #signatureCanvas {
+      touch-action: none; /* stop touch-driven pan/zoom on pointer-enabled browsers */
+      -ms-touch-action: none;
+      overscroll-behavior: contain; /* contain scroll within element */
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  </style>
 </head>
 <body class="bg-light" data-page="approvals.html">
 
@@ -144,7 +155,7 @@
   <div class="modal fade" id="signatureModal" tabindex="-1" aria-labelledby="signatureModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
       <div class="modal-header"><h2 class="modal-title h5" id="signatureModalLabel">Draw your signature</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
-      <div class="modal-body"><canvas id="signatureCanvas" class="w-100 border rounded bg-white" height="220" aria-label="Signature drawing area"></canvas><p class="small text-muted mt-2 mb-0">Use your finger or stylus in the box above.</p></div>
+  <div class="modal-body"><canvas id="signatureCanvas" tabindex="0" class="w-100 border rounded bg-white" height="220" aria-label="Signature drawing area"></canvas><p class="small text-muted mt-2 mb-0">Use your finger or stylus in the box above.</p></div>
       <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" id="clearSignature">Clear</button><button type="button" class="btn btn-primary" id="saveSignature">Use signature</button></div>
     </div></div>
   </div>
@@ -200,6 +211,15 @@
     });
 
     const signatureModal = new bootstrap.Modal(document.getElementById('signatureModal'));
+    const signatureModalEl = document.getElementById('signatureModal');
+    // When modal opens, lock body scrolling (helps on some mobile browsers) and focus canvas
+    signatureModalEl.addEventListener('shown.bs.modal', () => {
+      document.body.style.overflow = 'hidden';
+      try { signatureCanvas && signatureCanvas.focus(); } catch (e) {}
+    });
+    signatureModalEl.addEventListener('hidden.bs.modal', () => {
+      document.body.style.overflow = '';
+    });
     const signatureCanvas = document.getElementById('signatureCanvas');
     const signatureContext = signatureCanvas.getContext('2d');
     let activeSignature = null;
@@ -214,6 +234,7 @@
     }
 
     signatureCanvas.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
       drawing = true;
       signatureCanvas.setPointerCapture(event.pointerId);
       const point = canvasPoint(event);
@@ -222,6 +243,7 @@
     });
     signatureCanvas.addEventListener('pointermove', (event) => {
       if (!drawing) return;
+      event.preventDefault();
       const point = canvasPoint(event);
       signatureContext.lineTo(point.x, point.y);
       signatureContext.stroke();
