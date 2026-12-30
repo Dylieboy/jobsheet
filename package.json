@@ -1,7 +1,17 @@
 {
   "name": "vectra-job-cards",
   "private": true,
-  "engines": { "node": ">=18" },
-  "scripts": { "build": "node build.js", "test": "node --test" },
-  "dependencies": { "redis": "^5.6.1", "jspdf": "4.2.1", "html2canvas": "1.4.1" }
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "html2canvas": "1.4.1",
+    "jspdf": "4.2.1",
+    "redis": "^5.6.1"
+  }
 }
