@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="shortcut icon" type="image/jpeg" href="logo.jpg"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSA | Vectra Engineering LTD</title>
+  <link href="app.css?v=20261122" rel="stylesheet">
+  <style>
+    @media (max-width:575.98px) {
+      .jsa-table { display:table!important; table-layout:fixed!important; width:100%!important; font-size:7px!important; }
+      .jsa-table thead { display:table-header-group!important; }
+      .jsa-table tbody { display:table-row-group!important; }
+      .jsa-table tr { display:table-row!important; }
+      .jsa-table th, .jsa-table td { display:table-cell!important; width:auto!important; padding:2px 1px!important; overflow:hidden!important; }
+      .jsa-table th:nth-child(1), .jsa-table td:nth-child(1) { width:7%!important; }
+      .jsa-table th:nth-child(2), .jsa-table td:nth-child(2) { width:15%!important; }
+      .jsa-table th:nth-child(3), .jsa-table td:nth-child(3) { width:15%!important; }
+      .jsa-table th:nth-child(4), .jsa-table td:nth-child(4) { width:8%!important; }
+      .jsa-table th:nth-child(5), .jsa-table td:nth-child(5) { width:15%!important; }
+      .jsa-table th:nth-child(6), .jsa-table td:nth-child(6) { width:32%!important; }
+      .jsa-table th:nth-child(7), .jsa-table td:nth-child(7) { width:8%!important; }
+      .jsa-table input, .jsa-table textarea { width:100%!important; min-width:0!important; font-size:7px!important; padding:1px!important; }
+    }
+  </style>
+</head>
+<body class="bg-light" data-page="jsa.html">
+  <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm"><div class="container-fluid"><a class="navbar-brand fw-bold" href="index.html">Vectra Engineering LTD</a></div></nav>
+  <main class="container-fluid my-3 form-paper">
+    <section class="paper-sheet">
+      <h1 class="paper-title">JOB SAFETY ASSESSMENT (JSA)</h1>
+      <div class="row g-2 mb-3">
+        <div class="col-md-4"><label class="paper-label">Name:</label><input name="jsa_name" class="form-control form-control-sm"></div>
+        <div class="col-md-4"><label class="paper-label">Job description:</label><textarea name="jsa_description" class="form-control form-control-sm" rows="1"></textarea></div>
+        <div class="col-md-2"><label class="paper-label">Authorised by:</label><input name="jsa_authorised" class="form-control form-control-sm"></div>
+        <div class="col-md-2"><label class="paper-label">Date:</label><input name="jsa_date" type="date" class="form-control form-control-sm"></div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bordered jsa-table align-middle">
+          <thead><tr><th>Step no.</th><th>Job Steps</th><th>Identified Hazard</th><th>Initial<br>Risk</th><th>Risk Context</th><th>Required Controls</th><th>Residual<br>Risk</th></tr></thead>
+          <tbody id="jsaRows"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-sm btn-outline-primary no-print mb-3" id="addJsaBtn">+ Add step</button>
+      <div class="table-responsive"><table class="table table-bordered jsa-actions"><tbody>
+        <tr><th colspan="2">Is the risk adequately controlled? (No further action required)</th><td class="text-center"><label><input name="jsa_adequately_controlled" type="radio" value="yes"> YES</label></td><td class="text-center"><label><input name="jsa_adequately_controlled" type="radio" value="no"> NO</label></td></tr>
+        <tr><th colspan="2">Is the risk inadequately controlled? (Further action required below)</th><td class="text-center"><label><input name="jsa_inadequately_controlled" type="radio" value="yes"> YES</label></td><td class="text-center"><label><input name="jsa_inadequately_controlled" type="radio" value="no"> NO</label></td></tr>
+      </tbody></table></div>
+      <table class="table table-bordered jsa-actions"><thead><tr><th>Controls</th><th>Further actions required</th><th>Responsible person</th><th>Completion date</th></tr></thead><tbody><tr><td><textarea name="jsa_action_controls" rows="3" class="form-control"></textarea></td><td><textarea name="jsa_further_actions" rows="3" class="form-control"></textarea></td><td><input name="jsa_responsible" class="form-control"></td><td><input name="jsa_completion_date" type="date" class="form-control"></td></tr></tbody></table>
+    </section>
+    <div class="d-flex gap-2 page-end no-print"><a href="approvals.html" class="btn btn-primary btn-lg flex-grow-1">Next: Approvals</a></div>
+  </main>
+  <script src="app.js?v=20261122"></script>
+  <script>
+    const jsaData = [
+      ["Complete hazardous work permit","Moving Machinery",45,"Live Access Required","Complete Job Safety Assessment",20],
+      ["Fault finding / Isolation","Accidental startup",45,"Uncontrolled Energies","Lock out as per lock out procedures",20],
+      ["Investigation of problems with machinery","Crushing / Moving Machinery",60,"Bodily harm due to machine start up","Remove keys. Person investigating to hold key. Investigation sign to be placed",20],
+      ["Remove guards on machinery","Material Handling",30,"Sharp corners and edges","Place guards flat on floor, barricade off area",15],
+      ["Carry out servicing and repairs","Heavy lifting",60,"Sprains / Strains","Make use of buddy system / Use knees to lift, not back",20],
+      ["Cutting / Grinding with Angle Grinder","Hearing damage / Fire / Burns / Electrocution",40,"No hearing protection","Use hearing protection. Make use of fire watch and correct PPE",20],
+      ["Oxy heating / cutting","Fire / Leaking gases",40,"No fire watch / No pre-inspections","Cover with fire blanket and monitor for 30 minutes. Use flashback arresters",20],
+      ["Welding","Fire from sparks / Electrocution / Arc flash / Burns",40,"No fire watch / Improper earthing / No PPE","Cover with fire blanket. Check leads. Welding helmet to NZ standards",20]
+    ];
+    const rows = document.getElementById("jsaRows");
+    function renderRows() {
+      rows.innerHTML = jsaData.map((item, index) => {
+        const initial = Number(item[2]);
+        const initialClass = initial >= 60 ? "jsa-risk-extreme" : initial >= 45 ? "jsa-risk-high" : initial >= 30 ? "jsa-risk-medium" : "jsa-risk-low";
+        return `<tr><td>${index + 1}</td><td><input name="jsa_${index}_0" class="form-control form-control-sm" value="${item[0]}"></td><td><input name="jsa_${index}_1" class="form-control form-control-sm" value="${item[1]}"></td><td class="${initialClass}"><input name="jsa_${index}_2" type="number" class="form-control form-control-sm" value="${item[2]}"></td><td><input name="jsa_${index}_context" class="form-control form-control-sm" value="${item[3]}"></td><td><textarea name="jsa_${index}_controls" class="form-control form-control-sm" rows="3">${item[4]}</textarea></td><td class="jsa-risk-low"><input name="jsa_${index}_residual" type="number" class="form-control form-control-sm risk-residual" value="${item[5]}"></td></tr>`;
+      }).join("");
+    }
+    renderRows();
+    document.getElementById("addJsaBtn").addEventListener("click", () => { jsaData.push(["","","","","", ""]); renderRows(); if (window.bindDraftControls) window.bindDraftControls(); });
+  </script>
+</body>
+</html>
+

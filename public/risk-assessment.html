@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="shortcut icon" type="image/jpeg" href="logo.jpg"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Assessment | Vectra Engineering LTD</title>
+  <link href="app.css?v=20261122" rel="stylesheet">
+</head>
+<body class="bg-light" data-page="risk-assessment.html">
+
+  <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-gear-wide-connected me-2"></i>Vectra Engineering LTD
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse mt-2" id="appNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
+          <li class="nav-item">1. Job Sheet</a></li>
+          <li class="nav-item">2. Pre-Work & Risk Assessment</a></li>
+          <li class="nav-item">3. Job Safety Assessment (JSA)</a></li>
+          <li class="nav-item">4. Approvals & Completion</a></li>
+          <li class="nav-item">5. Time Sheet</a></li>
+          <li class="nav-item">6. Consumables & Parts</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-3">
+    <!-- General Information -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3 prework-section">
+      <div class="card-header print-section-title">
+        PRE-WORK SITE REVIEW - RISK/HAZARD IDENTIFICATION
+      </div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label small text-muted">Prepared by</label>
+            <input type="text" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label small text-muted">Date</label>
+            <input type="date" class="form-control">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hazard Identification Items 1-9 -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3 prework-section">
+      <div class="card-header print-section-title">1. Hazard Identification</div>
+      <div class="card-body p-0">
+        <table class="table table-bordered print-choice-table mb-0">
+          <thead><tr><th>Hazard / requirement</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th><th>Details / requirements</th></tr></thead>
+          <tbody id="hazardGroup"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pre-Work Site Checklist -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3 prework-section">
+      <div class="card-header print-section-title">2. Pre-Work Site Checklist</div>
+      <div class="card-body p-0">
+        <table class="table table-bordered print-choice-table mb-0">
+          <thead><tr><th>Item</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th></tr></thead>
+          <tbody id="checklistGroup"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Personal Equipment Inspection -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3 prework-section">
+      <div class="card-header print-section-title">3. Personal Equipment Inspection List</div>
+      <div class="card-body p-0">
+        <table class="table table-bordered print-choice-table mb-0">
+          <thead><tr><th>Item</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th></tr></thead>
+          <tbody id="ppeGroup"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="paper-sheet matrix-sheet mb-3 risk-matrix-page">
+      <h2 class="paper-title">RISK ASSESSMENT MATRIX</h2>
+      <table class="table table-bordered matrix-table text-center align-middle">
+        <thead><tr><th rowspan="2">Likelihood</th><th colspan="5">Consequence Severity</th></tr><tr><th>Insignificant<br>5</th><th>Minor<br>10</th><th>Moderate<br>15</th><th>Major<br>20</th><th>Catastrophic<br>25</th></tr></thead>
+        <tbody>
+          <tr><th>Almost certain 5</th><td class="risk-medium">Medium (25)</td><td class="risk-high">High (50)</td><td class="risk-extreme">Extreme (75)</td><td class="risk-extreme">Extreme (100)</td><td class="risk-extreme">Extreme (125)</td></tr>
+          <tr><th>Likely 4</th><td class="risk-medium">Medium (20)</td><td class="risk-high">High (40)</td><td class="risk-high">High (60)</td><td class="risk-high">High (80)</td><td class="risk-extreme">Extreme (100)</td></tr>
+          <tr><th>Possible 3</th><td class="risk-low">Low (15)</td><td class="risk-medium">Medium (30)</td><td class="risk-high">High (45)</td><td class="risk-high">High (60)</td><td class="risk-extreme">Extreme (75)</td></tr>
+          <tr><th>Unlikely 2</th><td class="risk-low">Low (10)</td><td class="risk-low">Low (20)</td><td class="risk-medium">Medium (30)</td><td class="risk-medium">Medium (40)</td><td class="risk-high">High (50)</td></tr>
+          <tr><th>Rare 1</th><td class="risk-low">Low (5)</td><td class="risk-low">Low (10)</td><td class="risk-low">Low (15)</td><td class="risk-medium">Medium (20)</td><td class="risk-high">High (25)</td></tr>
+        </tbody>
+      </table>
+      <h3 class="h6 text-decoration-underline">Likelihood Table</h3>
+      <table class="table table-bordered table-sm"><thead><tr><th>Level</th><th>Descriptor</th><th>Description of harm</th></tr></thead><tbody><tr><td>5</td><th>Almost certain</th><td>Known issue, is expected to occur more than 50% of the time</td></tr><tr><td>4</td><th>Likely</th><td>Has occurred locally, chances between 10% and 50% reoccurrence per year</td></tr><tr><td>3</td><th>Possible</th><td>Has occurred in the industry, local chances between 1% and 10% per year</td></tr><tr><td>2</td><th>Unlikely</th><td>May occur in the industry, local chances between 0.1% and 10%</td></tr><tr><td>1</td><th>Rare</th><td>May occur only in exceptional circumstances, chances less than 0.1%</td></tr></tbody></table>
+      <h3 class="h6 text-decoration-underline">Consequence Severity Table</h3>
+      <table class="table table-bordered table-sm"><thead><tr><th>Level</th><th>Descriptor</th><th>Description of harm</th></tr></thead><tbody><tr><td>25</td><th>Catastrophic</th><td>Fatality or multiple fatalities</td></tr><tr><td>20</td><th>Major</th><td>Debilitating, loss of quality of life</td></tr><tr><td>15</td><th>Moderate</th><td>Restricted work or lost time</td></tr><tr><td>10</td><th>Minor</th><td>Medical treatment</td></tr><tr><td>5</td><th>Insignificant</th><td>Discomfort or first aid treatment</td></tr></tbody></table>
+      <h3 class="h6 text-decoration-underline">Risk evaluation</h3><p class="text-center fw-bold">LIKELIHOOD X CONSEQUENCES = <span class="text-danger">RISK RATING</span></p>
+      <table class="table table-bordered table-sm"><thead><tr><th>Level of risk</th><th>What action required</th></tr></thead><tbody><tr class="risk-extreme"><th>E (Extreme risk)</th><td>Stop activity or process immediately, and do not continue until the risk has been reduced</td></tr><tr class="risk-high"><th>H (High risk)</th><td>Manage risk immediately</td></tr><tr class="risk-medium"><th>M (Medium risk)</th><td>Action required but not immediate</td></tr><tr class="risk-low"><th>L (Low risk)</th><td>Manage through continuous improvement</td></tr></tbody></table>
+    </div>
+
+    <!-- Risk Assessment Calculator -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3 no-print">
+      <div class="card-header bg-white fw-bold text-primary">Risk Rating Calculator</div>
+      <div class="card-body">
+        <div class="row g-2 mb-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Likelihood</label>
+            <select id="likeVal" class="form-select">
+              <option value="1">1 - Rare (Exceptional circumstances, &lt;0.1%)</option>
+              <option value="2">2 - Unlikely (Industry local 0.1% to 10%)</option>
+              <option value="3" selected>3 - Possible (Industry local 1% to 10%)</option>
+              <option value="4">4 - Likely (10% to 50% reoccurrence per year)</option>
+              <option value="5">5 - Almost Certain (Expected >50% of time)</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Consequence Severity</label>
+            <select id="conseqVal" class="form-select">
+              <option value="5">5 - Insignificant (Discomfort / first aid)</option>
+              <option value="10">10 - Minor (Medical treatment)</option>
+              <option value="15">15 - Moderate (Restricted work / lost time)</option>
+              <option value="20" selected>20 - Major (Debilitating, loss of quality of life)</option>
+              <option value="25">25 - Catastrophic (Fatality or multiple fatalities)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="riskDisplay" class="p-3 text-center text-white rounded-3 fw-bold" style="background-color: #fd7e14;">
+          Calculated Risk: <span id="calcScore">60</span> - <span id="calcLabel">HIGH RISK</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2 page-end">
+      <a href="jsa.html" class="btn btn-primary btn-lg py-3 fw-bold">
+        Next: Job Safety Assessment (JSA) <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </main>
+
+  <script src="app.js?v=20261122"></script>
+  <script>
+    const hazardItems = [
+      "Lock out required",
+      "Hot work required outside designated area?",
+      "Working at heights (greater than 2 m)",
+      "Access to moving parts",
+      "Critical lifts required?",
+      "Other crane work",
+      "Confined space entry",
+      "Hazardous materials",
+      "Other"
+    ];
+
+    const hazardGroup = document.getElementById('hazardGroup');
+    hazardItems.forEach((item, idx) => {
+      hazardGroup.innerHTML += `
+        <tr>
+          <td>${idx + 1}. ${item}</td>
+          <td class="choice-cell"><input type="radio" name="hz_${idx}" id="hz_y_${idx}" value="yes"><label for="hz_y_${idx}" class="visually-hidden">Yes</label></td>
+          <td class="choice-cell"><input type="radio" name="hz_${idx}" id="hz_n_${idx}" value="no" checked><label for="hz_n_${idx}" class="visually-hidden">No</label></td>
+          <td><input type="text" class="form-control form-control-sm" placeholder="Details / Requirements"></td>
+        </tr>`;
+    });
+
+    const checklistItems = [
+      "Site induction completed",
+      "All site risks documented on risk assessment",
+      "All site safety rules explained and understood",
+      "All site emergency procedures explained",
+      "Communication - 2 way radios",
+      "Damstra Site Access",
+      "Advised of any site conditions",
+      "Damstra Sign-in",
+      "All permits obtained",
+      "Correct PPE for all jobs defined and available"
+    ];
+
+    const checklistGroup = document.getElementById('checklistGroup');
+    checklistItems.forEach((item, idx) => {
+      checklistGroup.innerHTML += `
+        <tr>
+          <td>${item}</td>
+          <td class="choice-cell"><input type="radio" name="chk_${idx}" id="chk_y_${idx}" value="yes" checked><label for="chk_y_${idx}" class="visually-hidden">Yes</label></td>
+          <td class="choice-cell"><input type="radio" name="chk_${idx}" id="chk_n_${idx}" value="no"><label for="chk_n_${idx}" class="visually-hidden">No</label></td>
+        </tr>`;
+    });
+
+    const ppeItems = [
+      "Inspect hand tools",
+      "Inspect power tools",
+      "Inspect welding machine",
+      "Inspect extension cords and chargers (10 amp, 15 amp) - tag and tested",
+      "Inspect lifting equipment (slings, lever hoists, shackles)",
+      "Inspect all measuring equipment",
+      "Inspect safety gear (safety harness and lanyards)"
+    ];
+
+    const ppeGroup = document.getElementById('ppeGroup');
+    ppeItems.forEach((item, idx) => {
+      ppeGroup.innerHTML += `
+        <tr>
+          <td>${item}</td>
+          <td class="choice-cell"><input type="radio" name="ppe_${idx}" id="ppe_y_${idx}" value="yes" checked><label for="ppe_y_${idx}" class="visually-hidden">Yes</label></td>
+          <td class="choice-cell"><input type="radio" name="ppe_${idx}" id="ppe_n_${idx}" value="no"><label for="ppe_n_${idx}" class="visually-hidden">No</label></td>
+        </tr>`;
+    });
+
+    // Risk Matrix Computation logic
+    const likeVal = document.getElementById('likeVal');
+    const conseqVal = document.getElementById('conseqVal');
+    const calcScore = document.getElementById('calcScore');
+    const calcLabel = document.getElementById('calcLabel');
+    const riskDisplay = document.getElementById('riskDisplay');
+
+    function updateRisk() {
+      const l = parseInt(likeVal.value);
+      const c = parseInt(conseqVal.value);
+      const score = l * c;
+      calcScore.innerText = score;
+
+      if (score >= 75) {
+        calcLabel.innerText = "EXTREME RISK (Stop activity immediately)";
+        riskDisplay.style.backgroundColor = "#dc3545";
+      } else if (score >= 40) {
+        calcLabel.innerText = "HIGH RISK (Manage immediately)";
+        riskDisplay.style.backgroundColor = "#fd7e14";
+      } else if (score >= 20) {
+        calcLabel.innerText = "MEDIUM RISK (Action required but not immediate)";
+        riskDisplay.style.backgroundColor = "#ffc107";
+        riskDisplay.style.color = "#000";
+        return;
+      } else {
+        calcLabel.innerText = "LOW RISK (Manage through continuous improvement)";
+        riskDisplay.style.backgroundColor = "#198754";
+      }
+      riskDisplay.style.color = "#fff";
+    }
+
+    likeVal.addEventListener('change', updateRisk);
+    conseqVal.addEventListener('change', updateRisk);
+  </script>
+</body>
+</html>

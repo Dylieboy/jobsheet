@@ -2,11 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Approvals & Sign-off | Innovate Engineering Solutions</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="app.css" rel="stylesheet">
+  <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="shortcut icon" type="image/jpeg" href="logo.jpg"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approvals & Sign-off | Vectra Engineering LTD</title>
+  <link href="app.css?v=20261122" rel="stylesheet">
   <style>
     /* Prevent page scrolling while drawing on mobile / touch devices */
     #signatureCanvas {
@@ -24,7 +22,7 @@
   <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
     <div class="container-fluid">
       <a class="navbar-brand fw-bold" href="index.html">
-        <i class="bi bi-gear-wide-connected me-2"></i>IES Field App
+        <i class="bi bi-gear-wide-connected me-2"></i>Vectra Engineering LTD
       </a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar">
         <span class="navbar-toggler-icon"></span>
@@ -32,12 +30,12 @@
       
       <div class="collapse navbar-collapse mt-2" id="appNavbar">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
-          <li class="nav-item"><a class="nav-link" href="index.html">📋 1. Job Sheet</a></li>
-          <li class="nav-item"><a class="nav-link" href="risk-assessment.html">⚠️ 2. Pre-Work & Risk Assessment</a></li>
-          <li class="nav-item"><a class="nav-link" href="jsa.html">🛡️ 3. Job Safety Assessment (JSA)</a></li>
-          <li class="nav-item"><a class="nav-link active fw-bold" href="approvals.html">✍️ 4. Approvals & Completion</a></li>
-          <li class="nav-item"><a class="nav-link" href="timesheet.html">⏱️ 5. Time Sheet</a></li>
-          <li class="nav-item"><a class="nav-link" href="consumables.html">📦 6. Consumables & Parts</a></li>
+          <li class="nav-item">1. Job Sheet</a></li>
+          <li class="nav-item">2. Pre-Work & Risk Assessment</a></li>
+          <li class="nav-item">3. Job Safety Assessment (JSA)</a></li>
+          <li class="nav-item">4. Approvals & Completion</a></li>
+          <li class="nav-item">5. Time Sheet</a></li>
+          <li class="nav-item">6. Consumables & Parts</a></li>
         </ul>
       </div>
     </div>
@@ -76,24 +74,15 @@
     <div class="card shadow-sm border-0 rounded-3 mb-3">
       <div class="card-header bg-white fw-bold">SITE WORK APPROVAL</div>
       <div class="card-body">
-        <div class="list-group list-group-flush mb-3">
-          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-            <span class="small fw-semibold">Pre-work site checklist completed</span>
-            <input class="form-check-input fs-5" type="checkbox" checked>
-          </div>
-          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-            <span class="small fw-semibold">Risk assessment completed</span>
-            <input class="form-check-input fs-5" type="checkbox" checked>
-          </div>
-          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-            <span class="small fw-semibold">Employee acceptance of risks / controls completed</span>
-            <input class="form-check-input fs-5" type="checkbox" checked>
-          </div>
-          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-            <span class="small fw-semibold">Isolations and lock outs are in place</span>
-            <input class="form-check-input fs-5" type="checkbox" checked>
-          </div>
-        </div>
+        <table class="table table-bordered print-choice-table mb-3">
+          <thead><tr><th>Approval item</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th></tr></thead>
+          <tbody>
+            <tr><td>Pre-work site checklist completed</td><td class="choice-cell"><input type="checkbox" checked></td><td class="choice-cell"><input type="checkbox"></td></tr>
+            <tr><td>Risk assessment completed</td><td class="choice-cell"><input type="checkbox" checked></td><td class="choice-cell"><input type="checkbox"></td></tr>
+            <tr><td>Employee acceptance of risks / controls completed</td><td class="choice-cell"><input type="checkbox" checked></td><td class="choice-cell"><input type="checkbox"></td></tr>
+            <tr><td>Isolations and lock outs are in place</td><td class="choice-cell"><input type="checkbox" checked></td><td class="choice-cell"><input type="checkbox"></td></tr>
+          </tbody>
+        </table>
 
         <div class="border-top pt-2">
           <h6 class="fw-bold small text-muted">Approved by:</h6>
@@ -133,7 +122,10 @@
     <div class="card shadow-sm border-0 rounded-3 mb-3">
       <div class="card-header bg-white fw-bold">TASKS COMPLETION</div>
       <div class="card-body p-0">
-        <div class="list-group list-group-flush" id="taskCompletionGroup"></div>
+        <table class="table table-bordered print-choice-table mb-0">
+          <thead><tr><th>Task</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th></tr></thead>
+          <tbody id="taskCompletionGroup"></tbody>
+        </table>
       </div>
     </div>
 
@@ -160,8 +152,7 @@
     </div></div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261122"></script>
   <script>
     const taskQuestions = [
       "Has job been done in accordance to client standards?",
@@ -179,15 +170,11 @@
     const taskGroup = document.getElementById('taskCompletionGroup');
     taskQuestions.forEach((q, idx) => {
       taskGroup.innerHTML += `
-        <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-          <span class="small fw-semibold text-dark me-2">${q}</span>
-          <div class="btn-group" role="group">
-            <input type="radio" class="btn-check" name="tc_${idx}" id="tc_y_${idx}" checked>
-            <label class="btn btn-outline-success btn-sm px-3" for="tc_y_${idx}">Yes</label>
-            <input type="radio" class="btn-check" name="tc_${idx}" id="tc_n_${idx}">
-            <label class="btn btn-outline-secondary btn-sm px-3" for="tc_n_${idx}">No</label>
-          </div>
-        </div>`;
+        <tr>
+          <td>${q}</td>
+          <td class="choice-cell"><input type="radio" name="tc_${idx}" id="tc_y_${idx}" value="yes" checked><label for="tc_y_${idx}" class="visually-hidden">Yes</label></td>
+          <td class="choice-cell"><input type="radio" name="tc_${idx}" id="tc_n_${idx}" value="no"><label for="tc_n_${idx}" class="visually-hidden">No</label></td>
+        </tr>`;
     });
 
     document.getElementById('addEmpBtn').addEventListener('click', () => {
@@ -208,6 +195,7 @@
           </div>
         </div>`;
       bindSignatureButtons();
+      if (window.bindDraftControls) window.bindDraftControls();
     });
 
     const signatureModal = new bootstrap.Modal(document.getElementById('signatureModal'));
@@ -267,6 +255,8 @@
           activeSignature = button.dataset.signatureTarget;
           signatureContext.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
           signatureModal.show();
+          signatureModalEl.classList.add('show');
+          document.body.style.overflow = 'hidden';
         });
       });
     }

@@ -2,18 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pre-Work & Risk | Innovate Engineering Solutions</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="app.css" rel="stylesheet">
+  <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="shortcut icon" type="image/jpeg" href="logo.jpg"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Assessment | Vectra Engineering LTD</title>
+  <link href="app.css?v=20261122" rel="stylesheet">
 </head>
 <body class="bg-light" data-page="risk-assessment.html">
 
   <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
     <div class="container-fluid">
       <a class="navbar-brand fw-bold" href="index.html">
-        <i class="bi bi-gear-wide-connected me-2"></i>IES Field App
+        <i class="bi bi-gear-wide-connected me-2"></i>Vectra Engineering LTD
       </a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar">
         <span class="navbar-toggler-icon"></span>
@@ -21,12 +19,12 @@
       
       <div class="collapse navbar-collapse mt-2" id="appNavbar">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
-          <li class="nav-item"><a class="nav-link" href="index.html">📋 1. Job Sheet</a></li>
-          <li class="nav-item"><a class="nav-link active fw-bold" href="risk-assessment.html">⚠️ 2. Pre-Work & Risk Assessment</a></li>
-          <li class="nav-item"><a class="nav-link" href="jsa.html">🛡️ 3. Job Safety Assessment (JSA)</a></li>
-          <li class="nav-item"><a class="nav-link" href="approvals.html">✍️ 4. Approvals & Completion</a></li>
-          <li class="nav-item"><a class="nav-link" href="timesheet.html">⏱️ 5. Time Sheet</a></li>
-          <li class="nav-item"><a class="nav-link" href="consumables.html">📦 6. Consumables & Parts</a></li>
+          <li class="nav-item">1. Job Sheet</a></li>
+          <li class="nav-item">2. Pre-Work & Risk Assessment</a></li>
+          <li class="nav-item">3. Job Safety Assessment (JSA)</a></li>
+          <li class="nav-item">4. Approvals & Completion</a></li>
+          <li class="nav-item">5. Time Sheet</a></li>
+          <li class="nav-item">6. Consumables & Parts</a></li>
         </ul>
       </div>
     </div>
@@ -34,8 +32,8 @@
 
   <main class="container my-3">
     <!-- General Information -->
-    <div class="card shadow-sm border-0 rounded-3 mb-3">
-      <div class="card-header bg-white fw-bold text-primary">
+    <div class="card shadow-sm border-0 rounded-3 mb-3 prework-section">
+      <div class="card-header print-section-title">
         PRE-WORK SITE REVIEW - RISK/HAZARD IDENTIFICATION
       </div>
       <div class="card-body">
@@ -53,31 +51,60 @@
     </div>
 
     <!-- Hazard Identification Items 1-9 -->
-    <div class="card shadow-sm border-0 rounded-3 mb-3">
-      <div class="card-header bg-white fw-bold">1. Hazard Identification</div>
+    <div class="card shadow-sm border-0 rounded-3 mb-3 prework-section">
+      <div class="card-header print-section-title">1. Hazard Identification</div>
       <div class="card-body p-0">
-        <div class="list-group list-group-flush" id="hazardGroup"></div>
+        <table class="table table-bordered print-choice-table mb-0">
+          <thead><tr><th>Hazard / requirement</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th><th>Details / requirements</th></tr></thead>
+          <tbody id="hazardGroup"></tbody>
+        </table>
       </div>
     </div>
 
     <!-- Pre-Work Site Checklist -->
-    <div class="card shadow-sm border-0 rounded-3 mb-3">
-      <div class="card-header bg-white fw-bold">2. Pre-Work Site Checklist</div>
+    <div class="card shadow-sm border-0 rounded-3 mb-3 prework-section">
+      <div class="card-header print-section-title">2. Pre-Work Site Checklist</div>
       <div class="card-body p-0">
-        <div class="list-group list-group-flush" id="checklistGroup"></div>
+        <table class="table table-bordered print-choice-table mb-0">
+          <thead><tr><th>Item</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th></tr></thead>
+          <tbody id="checklistGroup"></tbody>
+        </table>
       </div>
     </div>
 
     <!-- Personal Equipment Inspection -->
-    <div class="card shadow-sm border-0 rounded-3 mb-3">
-      <div class="card-header bg-white fw-bold">3. Personal Equipment Inspection List</div>
+    <div class="card shadow-sm border-0 rounded-3 mb-3 prework-section">
+      <div class="card-header print-section-title">3. Personal Equipment Inspection List</div>
       <div class="card-body p-0">
-        <div class="list-group list-group-flush" id="ppeGroup"></div>
+        <table class="table table-bordered print-choice-table mb-0">
+          <thead><tr><th>Item</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th></tr></thead>
+          <tbody id="ppeGroup"></tbody>
+        </table>
       </div>
     </div>
 
+    <div class="paper-sheet matrix-sheet mb-3 risk-matrix-page">
+      <h2 class="paper-title">RISK ASSESSMENT MATRIX</h2>
+      <table class="table table-bordered matrix-table text-center align-middle">
+        <thead><tr><th rowspan="2">Likelihood</th><th colspan="5">Consequence Severity</th></tr><tr><th>Insignificant<br>5</th><th>Minor<br>10</th><th>Moderate<br>15</th><th>Major<br>20</th><th>Catastrophic<br>25</th></tr></thead>
+        <tbody>
+          <tr><th>Almost certain 5</th><td class="risk-medium">Medium (25)</td><td class="risk-high">High (50)</td><td class="risk-extreme">Extreme (75)</td><td class="risk-extreme">Extreme (100)</td><td class="risk-extreme">Extreme (125)</td></tr>
+          <tr><th>Likely 4</th><td class="risk-medium">Medium (20)</td><td class="risk-high">High (40)</td><td class="risk-high">High (60)</td><td class="risk-high">High (80)</td><td class="risk-extreme">Extreme (100)</td></tr>
+          <tr><th>Possible 3</th><td class="risk-low">Low (15)</td><td class="risk-medium">Medium (30)</td><td class="risk-high">High (45)</td><td class="risk-high">High (60)</td><td class="risk-extreme">Extreme (75)</td></tr>
+          <tr><th>Unlikely 2</th><td class="risk-low">Low (10)</td><td class="risk-low">Low (20)</td><td class="risk-medium">Medium (30)</td><td class="risk-medium">Medium (40)</td><td class="risk-high">High (50)</td></tr>
+          <tr><th>Rare 1</th><td class="risk-low">Low (5)</td><td class="risk-low">Low (10)</td><td class="risk-low">Low (15)</td><td class="risk-medium">Medium (20)</td><td class="risk-high">High (25)</td></tr>
+        </tbody>
+      </table>
+      <h3 class="h6 text-decoration-underline">Likelihood Table</h3>
+      <table class="table table-bordered table-sm"><thead><tr><th>Level</th><th>Descriptor</th><th>Description of harm</th></tr></thead><tbody><tr><td>5</td><th>Almost certain</th><td>Known issue, is expected to occur more than 50% of the time</td></tr><tr><td>4</td><th>Likely</th><td>Has occurred locally, chances between 10% and 50% reoccurrence per year</td></tr><tr><td>3</td><th>Possible</th><td>Has occurred in the industry, local chances between 1% and 10% per year</td></tr><tr><td>2</td><th>Unlikely</th><td>May occur in the industry, local chances between 0.1% and 10%</td></tr><tr><td>1</td><th>Rare</th><td>May occur only in exceptional circumstances, chances less than 0.1%</td></tr></tbody></table>
+      <h3 class="h6 text-decoration-underline">Consequence Severity Table</h3>
+      <table class="table table-bordered table-sm"><thead><tr><th>Level</th><th>Descriptor</th><th>Description of harm</th></tr></thead><tbody><tr><td>25</td><th>Catastrophic</th><td>Fatality or multiple fatalities</td></tr><tr><td>20</td><th>Major</th><td>Debilitating, loss of quality of life</td></tr><tr><td>15</td><th>Moderate</th><td>Restricted work or lost time</td></tr><tr><td>10</td><th>Minor</th><td>Medical treatment</td></tr><tr><td>5</td><th>Insignificant</th><td>Discomfort or first aid treatment</td></tr></tbody></table>
+      <h3 class="h6 text-decoration-underline">Risk evaluation</h3><p class="text-center fw-bold">LIKELIHOOD X CONSEQUENCES = <span class="text-danger">RISK RATING</span></p>
+      <table class="table table-bordered table-sm"><thead><tr><th>Level of risk</th><th>What action required</th></tr></thead><tbody><tr class="risk-extreme"><th>E (Extreme risk)</th><td>Stop activity or process immediately, and do not continue until the risk has been reduced</td></tr><tr class="risk-high"><th>H (High risk)</th><td>Manage risk immediately</td></tr><tr class="risk-medium"><th>M (Medium risk)</th><td>Action required but not immediate</td></tr><tr class="risk-low"><th>L (Low risk)</th><td>Manage through continuous improvement</td></tr></tbody></table>
+    </div>
+
     <!-- Risk Assessment Calculator -->
-    <div class="card shadow-sm border-0 rounded-3 mb-3">
+    <div class="card shadow-sm border-0 rounded-3 mb-3 no-print">
       <div class="card-header bg-white fw-bold text-primary">Risk Rating Calculator</div>
       <div class="card-body">
         <div class="row g-2 mb-3">
@@ -116,8 +143,7 @@
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261122"></script>
   <script>
     const hazardItems = [
       "Lock out required",
@@ -134,18 +160,12 @@
     const hazardGroup = document.getElementById('hazardGroup');
     hazardItems.forEach((item, idx) => {
       hazardGroup.innerHTML += `
-        <div class="list-group-item p-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-semibold text-dark">${idx + 1}. ${item}</span>
-            <div class="btn-group" role="group">
-              <input type="radio" class="btn-check" name="hz_${idx}" id="hz_y_${idx}">
-              <label class="btn btn-outline-danger btn-sm px-3" for="hz_y_${idx}">Yes</label>
-              <input type="radio" class="btn-check" name="hz_${idx}" id="hz_n_${idx}" checked>
-              <label class="btn btn-outline-secondary btn-sm px-3" for="hz_n_${idx}">No</label>
-            </div>
-          </div>
-          <input type="text" class="form-control form-control-sm" placeholder="Details / Requirements">
-        </div>`;
+        <tr>
+          <td>${idx + 1}. ${item}</td>
+          <td class="choice-cell"><input type="radio" name="hz_${idx}" id="hz_y_${idx}" value="yes"><label for="hz_y_${idx}" class="visually-hidden">Yes</label></td>
+          <td class="choice-cell"><input type="radio" name="hz_${idx}" id="hz_n_${idx}" value="no" checked><label for="hz_n_${idx}" class="visually-hidden">No</label></td>
+          <td><input type="text" class="form-control form-control-sm" placeholder="Details / Requirements"></td>
+        </tr>`;
     });
 
     const checklistItems = [
@@ -153,7 +173,7 @@
       "All site risks documented on risk assessment",
       "All site safety rules explained and understood",
       "All site emergency procedures explained",
-      "Communication – 2 way radios",
+      "Communication - 2 way radios",
       "Damstra Site Access",
       "Advised of any site conditions",
       "Damstra Sign-in",
@@ -164,22 +184,18 @@
     const checklistGroup = document.getElementById('checklistGroup');
     checklistItems.forEach((item, idx) => {
       checklistGroup.innerHTML += `
-        <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-          <span class="fw-semibold small text-dark me-2">${item}</span>
-          <div class="btn-group" role="group">
-            <input type="radio" class="btn-check" name="chk_${idx}" id="chk_y_${idx}" checked>
-            <label class="btn btn-outline-success btn-sm px-3" for="chk_y_${idx}">Yes</label>
-            <input type="radio" class="btn-check" name="chk_${idx}" id="chk_n_${idx}">
-            <label class="btn btn-outline-secondary btn-sm px-3" for="chk_n_${idx}">No</label>
-          </div>
-        </div>`;
+        <tr>
+          <td>${item}</td>
+          <td class="choice-cell"><input type="radio" name="chk_${idx}" id="chk_y_${idx}" value="yes" checked><label for="chk_y_${idx}" class="visually-hidden">Yes</label></td>
+          <td class="choice-cell"><input type="radio" name="chk_${idx}" id="chk_n_${idx}" value="no"><label for="chk_n_${idx}" class="visually-hidden">No</label></td>
+        </tr>`;
     });
 
     const ppeItems = [
       "Inspect hand tools",
       "Inspect power tools",
       "Inspect welding machine",
-      "Inspect extension cords and chargers (10 amp, 15 amp) – tag and tested",
+      "Inspect extension cords and chargers (10 amp, 15 amp) - tag and tested",
       "Inspect lifting equipment (slings, lever hoists, shackles)",
       "Inspect all measuring equipment",
       "Inspect safety gear (safety harness and lanyards)"
@@ -188,15 +204,11 @@
     const ppeGroup = document.getElementById('ppeGroup');
     ppeItems.forEach((item, idx) => {
       ppeGroup.innerHTML += `
-        <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-          <span class="fw-semibold small text-dark me-2">${item}</span>
-          <div class="btn-group" role="group">
-            <input type="radio" class="btn-check" name="ppe_${idx}" id="ppe_y_${idx}" checked>
-            <label class="btn btn-outline-success btn-sm px-3" for="ppe_y_${idx}">Yes</label>
-            <input type="radio" class="btn-check" name="ppe_${idx}" id="ppe_n_${idx}">
-            <label class="btn btn-outline-secondary btn-sm px-3" for="ppe_n_${idx}">No</label>
-          </div>
-        </div>`;
+        <tr>
+          <td>${item}</td>
+          <td class="choice-cell"><input type="radio" name="ppe_${idx}" id="ppe_y_${idx}" value="yes" checked><label for="ppe_y_${idx}" class="visually-hidden">Yes</label></td>
+          <td class="choice-cell"><input type="radio" name="ppe_${idx}" id="ppe_n_${idx}" value="no"><label for="ppe_n_${idx}" class="visually-hidden">No</label></td>
+        </tr>`;
     });
 
     // Risk Matrix Computation logic

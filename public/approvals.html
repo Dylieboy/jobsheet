@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="shortcut icon" type="image/jpeg" href="logo.jpg"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approvals & Sign-off | Vectra Engineering LTD</title>
+  <link href="app.css?v=20261122" rel="stylesheet">
+  <style>
+    /* Prevent page scrolling while drawing on mobile / touch devices */
+    #signatureCanvas {
+      touch-action: none; /* stop touch-driven pan/zoom on pointer-enabled browsers */
+      -ms-touch-action: none;
+      overscroll-behavior: contain; /* contain scroll within element */
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  </style>
+</head>
+<body class="bg-light" data-page="approvals.html">
+
+  <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-gear-wide-connected me-2"></i>Vectra Engineering LTD
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse mt-2" id="appNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
+          <li class="nav-item">1. Job Sheet</a></li>
+          <li class="nav-item">2. Pre-Work & Risk Assessment</a></li>
+          <li class="nav-item">3. Job Safety Assessment (JSA)</a></li>
+          <li class="nav-item">4. Approvals & Completion</a></li>
+          <li class="nav-item">5. Time Sheet</a></li>
+          <li class="nav-item">6. Consumables & Parts</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-3">
+    <!-- Employee Acceptance -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-header bg-white fw-bold text-primary">
+        EMPLOYEE ACCEPTANCE OF RISKS / CONTROLS
+      </div>
+      <div class="card-body">
+        <div id="employeeSignatures">
+          <div class="border rounded p-2 mb-2 bg-white">
+            <div class="row g-2">
+              <div class="col-4">
+                <input type="date" class="form-control form-control-sm" placeholder="Date">
+              </div>
+              <div class="col-4">
+                <input type="text" class="form-control form-control-sm" placeholder="Name">
+              </div>
+              <div class="col-4">
+                <input type="hidden" data-signature-value="employee-0">
+                <button type="button" class="btn btn-outline-primary btn-sm w-100 draw-signature" data-signature-target="employee-0"><i class="bi bi-pen me-1"></i>Draw signature</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary w-100" id="addEmpBtn">
+          <i class="bi bi-plus-lg me-1"></i> Add Employee Signature
+        </button>
+      </div>
+    </div>
+
+    <!-- Site Work Approval -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-header bg-white fw-bold">SITE WORK APPROVAL</div>
+      <div class="card-body">
+        <table class="table table-bordered print-choice-table mb-3">
+          <thead><tr><th>Approval item</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th></tr></thead>
+          <tbody>
+            <tr><td>Pre-work site checklist completed</td><td class="choice-cell"><input type="checkbox" checked></td><td class="choice-cell"><input type="checkbox"></td></tr>
+            <tr><td>Risk assessment completed</td><td class="choice-cell"><input type="checkbox" checked></td><td class="choice-cell"><input type="checkbox"></td></tr>
+            <tr><td>Employee acceptance of risks / controls completed</td><td class="choice-cell"><input type="checkbox" checked></td><td class="choice-cell"><input type="checkbox"></td></tr>
+            <tr><td>Isolations and lock outs are in place</td><td class="choice-cell"><input type="checkbox" checked></td><td class="choice-cell"><input type="checkbox"></td></tr>
+          </tbody>
+        </table>
+
+        <div class="border-top pt-2">
+          <h6 class="fw-bold small text-muted">Approved by:</h6>
+          <div class="mb-2">
+            <input type="text" class="form-control form-control-sm" placeholder="Representative Name">
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="date" class="form-control form-control-sm">
+            </div>
+            <div class="col-6">
+              <input type="hidden" data-signature-value="approver">
+              <button type="button" class="btn btn-outline-primary btn-sm w-100 draw-signature" data-signature-target="approver"><i class="bi bi-pen me-1"></i>Draw signature</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-top pt-2 mt-3">
+          <h6 class="fw-bold small text-muted">Employee:</h6>
+          <div class="mb-2">
+            <input type="text" class="form-control form-control-sm" placeholder="Employee Name">
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="date" class="form-control form-control-sm">
+            </div>
+            <div class="col-6">
+              <input type="hidden" data-signature-value="employee">
+              <button type="button" class="btn btn-outline-primary btn-sm w-100 draw-signature" data-signature-target="employee"><i class="bi bi-pen me-1"></i>Draw signature</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks Completion -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-header bg-white fw-bold">TASKS COMPLETION</div>
+      <div class="card-body p-0">
+        <table class="table table-bordered print-choice-table mb-0">
+          <thead><tr><th>Task</th><th class="choice-cell">Yes</th><th class="choice-cell">No</th></tr></thead>
+          <tbody id="taskCompletionGroup"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Non-Conformances -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-header bg-white fw-bold text-danger">NON-CONFORMANCES</div>
+      <div class="card-body">
+        <textarea class="form-control" rows="4" placeholder="Detail non-conformances or special incident reports..."></textarea>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2 page-end">
+      <a href="timesheet.html" class="btn btn-primary btn-lg py-3 fw-bold">
+        Next: Time Sheet <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </main>
+
+  <div class="modal fade" id="signatureModal" tabindex="-1" aria-labelledby="signatureModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5" id="signatureModalLabel">Draw your signature</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><canvas id="signatureCanvas" tabindex="0" class="w-100 border rounded bg-white" height="220" aria-label="Signature drawing area"></canvas><p class="small text-muted mt-2 mb-0">Use your finger or stylus in the box above.</p></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" id="clearSignature">Clear</button><button type="button" class="btn btn-primary" id="saveSignature">Use signature</button></div>
+    </div></div>
+  </div>
+
+  <script src="app.js?v=20261122"></script>
+  <script>
+    const taskQuestions = [
+      "Has job been done in accordance to client standards?",
+      "Has housekeeping been done?",
+      "Have all tools been cleaned and packed away?",
+      "All permits completed?",
+      "Have all personal locks been removed and lock out register signed off?",
+      "If plant changes have been made, have all relevant parties been informed?",
+      "Are there any plant/equipment unable to be returned to service?",
+      "Has the site manager been informed and an 'Out of service' tag been placed?",
+      "Have equipment been pre-tested and runned in, before giving it over to plant operators?",
+      "Were there any incidents/hazards/near misses or accidents?"
+    ];
+
+    const taskGroup = document.getElementById('taskCompletionGroup');
+    taskQuestions.forEach((q, idx) => {
+      taskGroup.innerHTML += `
+        <tr>
+          <td>${q}</td>
+          <td class="choice-cell"><input type="radio" name="tc_${idx}" id="tc_y_${idx}" value="yes" checked><label for="tc_y_${idx}" class="visually-hidden">Yes</label></td>
+          <td class="choice-cell"><input type="radio" name="tc_${idx}" id="tc_n_${idx}" value="no"><label for="tc_n_${idx}" class="visually-hidden">No</label></td>
+        </tr>`;
+    });
+
+    document.getElementById('addEmpBtn').addEventListener('click', () => {
+      const signatureId = `employee-${Date.now()}`;
+      document.getElementById('employeeSignatures').innerHTML += `
+        <div class="border rounded p-2 mb-2 bg-white">
+          <div class="row g-2">
+            <div class="col-4">
+              <input type="date" class="form-control form-control-sm">
+            </div>
+            <div class="col-4">
+              <input type="text" class="form-control form-control-sm" placeholder="Name">
+            </div>
+            <div class="col-4">
+              <input type="hidden" data-signature-value="${signatureId}">
+              <button type="button" class="btn btn-outline-primary btn-sm w-100 draw-signature" data-signature-target="${signatureId}"><i class="bi bi-pen me-1"></i>Draw signature</button>
+            </div>
+          </div>
+        </div>`;
+      bindSignatureButtons();
+      if (window.bindDraftControls) window.bindDraftControls();
+    });
+
+    const signatureModal = new bootstrap.Modal(document.getElementById('signatureModal'));
+    const signatureModalEl = document.getElementById('signatureModal');
+    // When modal opens, lock body scrolling (helps on some mobile browsers) and focus canvas
+    signatureModalEl.addEventListener('shown.bs.modal', () => {
+      document.body.style.overflow = 'hidden';
+      try { signatureCanvas && signatureCanvas.focus(); } catch (e) {}
+    });
+    signatureModalEl.addEventListener('hidden.bs.modal', () => {
+      document.body.style.overflow = '';
+    });
+    const signatureCanvas = document.getElementById('signatureCanvas');
+    const signatureContext = signatureCanvas.getContext('2d');
+    let activeSignature = null;
+    let drawing = false;
+    signatureContext.lineWidth = 3;
+    signatureContext.lineCap = 'round';
+    signatureContext.strokeStyle = '#111827';
+
+    function canvasPoint(event) {
+      const rect = signatureCanvas.getBoundingClientRect();
+      return { x: (event.clientX - rect.left) * signatureCanvas.width / rect.width, y: (event.clientY - rect.top) * signatureCanvas.height / rect.height };
+    }
+
+    signatureCanvas.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      drawing = true;
+      signatureCanvas.setPointerCapture(event.pointerId);
+      const point = canvasPoint(event);
+      signatureContext.beginPath();
+      signatureContext.moveTo(point.x, point.y);
+    });
+    signatureCanvas.addEventListener('pointermove', (event) => {
+      if (!drawing) return;
+      event.preventDefault();
+      const point = canvasPoint(event);
+      signatureContext.lineTo(point.x, point.y);
+      signatureContext.stroke();
+    });
+    signatureCanvas.addEventListener('pointerup', () => { drawing = false; });
+    signatureCanvas.addEventListener('pointercancel', () => { drawing = false; });
+    document.getElementById('clearSignature').addEventListener('click', () => signatureContext.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height));
+    document.getElementById('saveSignature').addEventListener('click', () => {
+      if (!activeSignature) return;
+      document.querySelector(`[data-signature-value="${activeSignature}"]`).value = signatureCanvas.toDataURL('image/png');
+      document.querySelector(`[data-signature-target="${activeSignature}"]`).innerHTML = '<i class="bi bi-check2 me-1"></i>Signature captured';
+      saveDraft();
+      signatureModal.hide();
+    });
+
+    function bindSignatureButtons() {
+      document.querySelectorAll('.draw-signature').forEach((button) => {
+        if (button.dataset.bound) return;
+        button.dataset.bound = 'true';
+        button.addEventListener('click', () => {
+          activeSignature = button.dataset.signatureTarget;
+          signatureContext.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+          signatureModal.show();
+          signatureModalEl.classList.add('show');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+    }
+
+    bindSignatureButtons();
+  </script>
+</body>
+</html>

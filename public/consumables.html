@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="shortcut icon" type="image/jpeg" href="logo.jpg"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consumables | Vectra Engineering LTD</title>
+  <link href="app.css?v=20261122" rel="stylesheet">
+</head>
+<body class="bg-light" data-page="consumables.html">
+
+  <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-gear-wide-connected me-2"></i>Vectra Engineering LTD
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse mt-2" id="appNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
+          <li class="nav-item">1. Job Sheet</a></li>
+          <li class="nav-item">2. Pre-Work & Risk Assessment</a></li>
+          <li class="nav-item">3. Job Safety Assessment (JSA)</a></li>
+          <li class="nav-item">4. Approvals & Completion</a></li>
+          <li class="nav-item">5. Time Sheet</a></li>
+          <li class="nav-item">6. Consumables & Parts</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-3">
+    <h1 class="print-section-title">CONSUMABLES</h1>
+    <table class="table table-bordered print-form-table mb-3"><thead><tr><th>Item</th><th style="width: 22%">Quantity</th></tr></thead><tbody id="consumablesList"></tbody></table>
+
+    <!-- Extra custom consumables -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-header print-section-title d-flex justify-content-between align-items-center">
+        <span>Other Consumables (Please Specify)</span>
+        <button class="btn btn-sm btn-outline-primary" id="addCustomConsumable">
+          <i class="bi bi-plus-lg"></i>
+        </button>
+      </div>
+      <div class="card-body" id="customConsumablesGroup"></div>
+    </div>
+
+    <!-- Total Financials -->
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+      <div class="card-header print-section-title">TOTALS ($)</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label small text-muted">Total Consumables ($)</label>
+          <input type="number" step="0.01" class="form-control form-control-lg fw-bold text-primary" placeholder="0.00">
+        </div>
+        <div>
+          <label class="form-label small text-muted">Total Parts ($)</label>
+          <input type="number" step="0.01" class="form-control form-control-lg fw-bold text-primary" placeholder="0.00">
+        </div>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2 page-end">
+      <button id="submitJobCard" type="button" class="btn btn-success btn-lg py-3 fw-bold">
+        <i class="bi bi-cloud-check-fill me-2"></i> Submit Job Card
+      </button>
+    </div>
+  </main>
+
+  <script src="app.js?v=20261122"></script>
+  <script>
+    const presetItems = [
+      "Brakleen",
+      "Cutting Discs",
+      "Grinding Discs",
+      "Flappy Discs",
+      "GP Rods",
+      "LH Rods",
+      "Sealant",
+      "Steel"
+    ];
+
+    const list = document.getElementById('consumablesList');
+    presetItems.forEach((item) => {
+      list.innerHTML += `<tr><td>${item}</td><td><input type="number" class="form-control form-control-sm text-center"></td></tr>`;
+    });
+
+    const customGroup = document.getElementById('customConsumablesGroup');
+    function addCustomRow() {
+      customGroup.innerHTML += `
+        <div class="row g-2 mb-2">
+          <div class="col-8">
+            <input type="text" class="form-control form-control-sm" placeholder="Item description">
+          </div>
+          <div class="col-4">
+            <input type="number" class="form-control form-control-sm text-center" placeholder="Qty">
+          </div>
+        </div>`;
+    }
+
+    addCustomRow();
+    document.getElementById('addCustomConsumable').addEventListener('click', () => {
+      addCustomRow();
+      if (window.bindDraftControls) window.bindDraftControls();
+    });
+    document.getElementById('submitJobCard')?.addEventListener('click', () => {
+      if (window.saveSubmission) window.saveSubmission();
+    });
+  </script>
+</body>
+</html>

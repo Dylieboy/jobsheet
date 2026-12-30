@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Submissions | Innovate Engineering Solutions</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="app.css" rel="stylesheet">
+  <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="shortcut icon" type="image/jpeg" href="logo.jpg"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Cards | Vectra Engineering LTD</title>
+  <link href="app.css?v=20261122" rel="stylesheet">
+  <script src="build/jspdf.umd.min.js"></script>
+  <script src="build/html2canvas.min.js"></script>
+  <script src="app.js?v=20261122"></script>
   <style>
     @page { size: A4; margin: 10mm; }
     @media print { .no-print { display: none !important; } body { background: #fff !important; } .report-page { page-break-after: always; break-after: page; min-height: 265mm; overflow: hidden; } .report-page:last-child { page-break-after: auto; break-after: auto; } .report-page main { margin: 0 !important; max-width: none; } .report-page .card { box-shadow: none !important; } .report-page input, .report-page textarea, .report-page select { background: #fff !important; } .report-page a.btn { display: none !important; } }
@@ -14,12 +15,21 @@
 </head>
 <body class="bg-light" data-page="submissions.html">
   <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm no-print">
-    <div class="container-fluid"><a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-gear-wide-connected me-2"></i>IES Field App</a></div>
+    <div class="container-fluid"><a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-gear-wide-connected me-2"></i>Vectra Engineering LTD</a></div>
   </nav>
   <main class="container my-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print">
-      <div><h1 class="h4 fw-bold mb-1">All submissions</h1><p class="text-muted mb-0">Saved on this device</p></div>
-      <div class="d-flex gap-2"><button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / PDF</button><a class="btn btn-primary" href="new-submission.html"><i class="bi bi-plus-lg me-1"></i>New submission</a></div>
+      <div><h1 class="h4 fw-bold mb-1">Job Cards</h1><p class="text-muted mb-0">Synced across devices</p></div>
+      <div class="d-flex gap-2"><a class="btn btn-primary" href="new-submission.html"><i class="bi bi-plus-lg me-1"></i>New Job Card</a></div>
+    </div>
+    <div class="card border-0 shadow-sm mb-3 no-print">
+      <div class="card-body">
+        <input id="jobSearch" type="search" class="form-control" placeholder="Search by invoice number or customer name">
+        <div class="d-flex gap-2 mt-3" id="jobTabs">
+          <button type="button" class="btn btn-outline-primary active" data-tab="working">Draft / In Progress</button>
+          <button type="button" class="btn btn-outline-success" data-tab="completed">Submitted Jobs</button>
+        </div>
+      </div>
     </div>
     <div id="submissionList"></div>
     <section id="printReport" class="d-none"></section>
@@ -27,33 +37,538 @@
   <script>
     const list = document.getElementById('submissionList');
     const printReport = document.getElementById('printReport');
-    let submissions = JSON.parse(localStorage.getItem('iesJobSheetSubmissions') || '[]');
+    let jobs = JSON.parse(localStorage.getItem('vectraEngineeringJobCards') || '[]');
+    let submissions = jobs.filter((job) => job.status === 'submitted').map((job) => {
+      const fields = job.pages?.['new-submission.html']?.fields || {};
+      return { id: job.id, jobNumber: job.jobNumber || 0, createdAt: job.updatedAt, customer: fields.customer || 'Customer not entered', invoice: fields.invoice || 'No invoice number', location: fields.location || 'No site location', draft: job.pages, emailSent: job.emailSent === true };
+    });
+    let working = jobs.filter((job) => job.status === 'working');
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[character]));
     const prettyKey = (key) => key.replace(/[-_]/g, ' ').replace(/([A-Z])/g, ' $1').replace(/\b\w/g, (character) => character.toUpperCase());
-    function renderReport(submission) {
+    function buildReport(submission) {
       const sections = Object.entries(submission.draft || {}).map(([page, savedPage]) => {
         const title = page.replace('.html', '').replace(/-/g, ' ');
-        if (savedPage.snapshot) return `<section class="report-page"><h2 class="h5 text-primary text-capitalize mb-3">${escapeHtml(title)}</h2>${savedPage.snapshot}</section>`;
+        if (savedPage.snapshot) {
+          const documentElement = new DOMParser().parseFromString(savedPage.snapshot, 'text/html');
+          documentElement.querySelectorAll('script, style, nav, button, a, canvas, img, svg').forEach((element) => element.remove());
+          documentElement.querySelectorAll('input, textarea, select').forEach((control) => {
+            let value = '';
+            if (control.tagName === 'TEXTAREA') value = control.textContent || control.value || '';
+            else if (control.tagName === 'SELECT') value = control.querySelector('option[selected]')?.textContent || control.value || '';
+            else if (control.type === 'checkbox' || control.type === 'radio') value = control.hasAttribute('checked') ? (control.type === 'radio' ? (control.value === 'no' ? 'No' : 'Yes') : 'Yes') : '';
+            else value = control.getAttribute('value') || control.value || '';
+            if (control.type === 'radio' || control.type === 'checkbox') {
+              if (!control.hasAttribute('checked')) {
+                control.remove();
+                return;
+              }
+            }
+            if (control.tagName === 'TEXTAREA') {
+              const text = document.createElement('div');
+              text.textContent = value || ' ';
+              text.style.cssText = 'display:block;width:100%;min-height:1.1em;white-space:pre-wrap;overflow-wrap:anywhere';
+              control.replaceWith(text);
+            } else {
+              const span = document.createElement('span');
+              span.textContent = value || ' ';
+              span.style.cssText = 'display:inline-block;min-height:1.1em;min-width:40px';
+              control.replaceWith(span);
+            }
+          });
+          documentElement.querySelectorAll('label').forEach((label) => label.remove());
+          return `<section class="report-page">${documentElement.body.innerHTML}</section>`;
+        }
         const fields = savedPage.fields || savedPage;
-        return `<section class="report-page"><h2 class="h5 text-primary text-capitalize mb-3">${escapeHtml(title)}</h2>${Object.entries(fields).map(([key, value]) => `<p class="mb-1"><strong>${prettyKey(key)}:</strong> ${escapeHtml(value === true ? 'Yes' : value === false ? 'No' : value || 'Not completed')}</p>`).join('')}</section>`;
+        return `<section class="report-page">${Object.entries(fields).map(([key, value]) => `<p class="mb-1"><strong>${prettyKey(key)}:</strong> ${escapeHtml(value === true ? 'Yes' : value === false ? 'No' : value || 'Not completed')}</p>`).join('')}</section>`;
       }).join('');
-      printReport.innerHTML = `<section class="report-page"><div class="report-header mb-4"><h1 class="h3">Innovate Engineering Solutions Ltd</h1><p class="mb-1">Completed job submission</p><small>Submitted ${new Date(submission.createdAt).toLocaleString()}</small></div></section>${sections}`;
-      list.classList.add('d-none');
-      document.querySelector('.no-print').classList.add('d-none');
-      printReport.classList.remove('d-none');
-      window.print();
-      window.onafterprint = () => { printReport.classList.add('d-none'); list.classList.remove('d-none'); document.querySelector('.no-print').classList.remove('d-none'); };
+      return sections;
     }
-    window.deleteSubmission = (id) => { if (!confirm('Delete this submission?')) return; submissions = submissions.filter((submission) => submission.id !== id); localStorage.setItem('iesJobSheetSubmissions', JSON.stringify(submissions)); renderList(); };
-    window.printOneSubmission = (id) => renderReport(submissions.find((submission) => submission.id === id));
-    function renderList() {
-      if (!submissions.length) {
-        list.innerHTML = '<div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><i class="bi bi-inbox fs-1 text-muted"></i><h2 class="h5 mt-3">No submissions yet</h2><p class="text-muted">Completed job sheets will appear here.</p><a class="btn btn-primary" href="new-submission.html">Start a new submission</a></div></div>';
+    function renderReport(submission) {
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        alert('Allow pop-ups to print or save this Job Card as a PDF.');
         return;
       }
-      list.innerHTML = submissions.map((submission) => `<article class="card border-0 shadow-sm mb-3"><div class="card-body"><div class="d-flex flex-wrap gap-2 justify-content-between align-items-start"><div><h2 class="h5 mb-1">${escapeHtml(submission.customer)}</h2><p class="text-muted mb-1">${escapeHtml(submission.location)} &middot; ${escapeHtml(submission.invoice)}</p><small class="text-muted">Submitted ${new Date(submission.createdAt).toLocaleString()}</small></div><div class="d-flex gap-2 no-print"><button class="btn btn-outline-secondary" onclick="printOneSubmission('${submission.id}')"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</button><button class="btn btn-outline-danger" onclick="deleteSubmission('${submission.id}')" aria-label="Delete submission"><i class="bi bi-trash"></i></button></div></div></div></article>`).join('');
+      printWindow.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Job Card - ${escapeHtml(submission.invoice)}</title><style>@page{size:A4;margin:8mm}body{background:#fff!important;font-family:Arial,sans-serif;margin:0;font-size:12px}.report-page{min-height:277mm;page-break-after:always;padding:8mm}.report-page:last-child{page-break-after:auto}.report-page input,.report-page textarea,.report-page select{border:0;resize:none;font-size:12px;line-height:1.35;padding:2mm 1mm}.report-page textarea{padding-top:3mm}.report-page table{width:100%;border-collapse:collapse;font-size:11px}.report-page th,.report-page td{border:1px solid #333;padding:4px}.report-page label,.report-page th,.report-page td{font-size:11px}.risk-low{background:#8bc34a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.risk-medium{background:#ffc107!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.risk-high{background:#f28c28!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.risk-extreme{background:#d9534f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${buildReport(submission)}<script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
+      printWindow.document.close();
     }
+    function createTextPdf(submission) {
+      const jsPDF = window.jspdf?.jsPDF;
+      if (!jsPDF) return null;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(16);
+      pdf.text('Vectra Engineering LTD', 105, 18, { align: 'center' });
+      pdf.setFontSize(13);
+      pdf.text('COMPLETED JOB CARD', 105, 28, { align: 'center' });
+      pdf.text(`JOB CARD NO. ${submission.jobNumber || 1}`, 105, 36, { align: 'center' });
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(12);
+      pdf.text(`Customer: ${submission.customer}`, 15, 42);
+      pdf.text(`Invoice: ${submission.invoice}`, 15, 50);
+      pdf.text(`Location: ${submission.location}`, 15, 58);
+      pdf.text(`Submitted: ${new Date(submission.createdAt).toLocaleString()}`, 15, 66);
+      let y = 78;
+      Object.entries(submission.draft || {}).forEach(([page, savedPage]) => {
+        if (y > 270) { pdf.addPage(); y = 18; }
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(page.replace('.html', '').replace(/-/g, ' ').toUpperCase(), 15, y);
+        y += 7;
+        pdf.setFont('helvetica', 'normal');
+        const fields = savedPage.fields || savedPage;
+        Object.entries(fields).forEach(([key, value]) => {
+          if (y > 278) { pdf.addPage(); y = 18; }
+          const text = `${prettyKey(key)}: ${value === true ? 'Yes' : value === false ? 'No' : String(value || 'Not completed')}`;
+          const lines = pdf.splitTextToSize(text, 180);
+          pdf.text(lines, 15, y);
+          y += (lines.length * 6) + 3;
+        });
+        y += 4;
+      });
+      return pdf;
+    }
+    async function createVisualPdf(submission) {
+      const jsPDF = window.jspdf?.jsPDF;
+      if (!jsPDF) return null;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const pageOrder = [
+        'new-submission.html',
+        'risk-assessment.html',
+        'jsa.html',
+        'approvals.html',
+        'timesheet.html',
+        'consumables.html'
+      ];
+      const draft = submission.draft || {};
+      const orderedDraft = pageOrder
+        .filter((pageName) => draft[pageName])
+        .map((pageName) => [pageName, draft[pageName]]);
+      Object.keys(draft).forEach((pageName) => {
+        if (!pageOrder.includes(pageName)) orderedDraft.push([pageName, draft[pageName]]);
+      });
+      const snapshotEntries = orderedDraft.filter(([, savedPage]) => savedPage && (savedPage.snapshot || savedPage.fields));
+      if (!snapshotEntries.length) return createTextPdf(submission);
+      const pdfStyles = `<style>
+        *{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:12px}.no-print,.page-end,button,.btn{display:none!important}
+        .paper-sheet{background:#fff;padding:0;border:0;box-shadow:none}.paper-title,.print-section-title{border:1px solid #444;background:#e5e5e5;color:#111;font-size:12px;font-weight:800;margin:0 0 4mm;padding:1mm;text-align:center}.print-section-title.bg-primary{background:#315fae;color:#fff}
+        input,textarea,select{background:#fff;border:0;border-radius:0;color:#111;font-size:12px;line-height:1.35;padding:2mm 1mm}
+        textarea{padding-top:3mm}.form-label,.paper-label,label{font-size:12px;font-weight:700}
+        table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #444;padding:1.1mm;vertical-align:middle;font-size:11px}th{background:#e5e5e5}
+        img{max-width:180px!important;max-height:70px!important;object-fit:contain!important}
+        .description-lines{height:auto!important;min-height:45mm;background:#fff}
+        .jsa-table{font-size:8px;table-layout:fixed}.jsa-table th:nth-child(1){width:7%}.jsa-table th:nth-child(2){width:16%}.jsa-table th:nth-child(3){width:16%}.jsa-table th:nth-child(4){width:8%}.jsa-table th:nth-child(5){width:16%}.jsa-table th:nth-child(6){width:29%}.jsa-table th:nth-child(7){width:8%}.jsa-table td{height:auto!important;min-height:12mm;padding:.5mm!important;vertical-align:top!important}.jsa-table tbody tr{height:auto!important}.jsa-table input,.jsa-table textarea{font-size:8px!important;min-width:0;height:auto!important;min-height:10mm;padding:.5mm!important;line-height:1.15!important}.jsa-table td>div{font-size:8px!important;line-height:1.15!important;padding:.5mm!important;min-height:10mm!important}.jsa-actions{font-size:9px;table-layout:fixed!important}.jsa-actions td{height:10mm;min-height:10mm;padding:1mm!important;vertical-align:middle!important;overflow:hidden!important}.jsa-actions td span{display:block!important;width:100%!important;text-align:center!important;font-size:9px!important;font-weight:700!important}.jsa-actions th,.jsa-actions td{padding:1mm!important;vertical-align:middle!important}.jsa-actions td>div{display:block!important;width:100%!important;height:16mm!important;min-height:16mm!important;padding:1mm!important;font-size:9px!important;line-height:1.2!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}.jsa-actions th:nth-child(1),.jsa-actions td:nth-child(1){width:25%!important}.jsa-actions th:nth-child(2),.jsa-actions td:nth-child(2){width:25%!important}.jsa-actions th:nth-child(3),.jsa-actions td:nth-child(3){width:25%!important}.jsa-actions th:nth-child(4),.jsa-actions td:nth-child(4){width:25%!important}
+        th,td,label,.list-group-item,.form-control,input,textarea,select{overflow:visible!important;white-space:normal!important;overflow-wrap:anywhere!important}.paper-sheet,main,.container,.container-fluid{margin-left:auto!important;margin-right:auto!important}
+        .jsa-table th{background:#e5e5e5!important;text-align:center}.jsa-table td{background:#fff}.jsa-table td:last-child{background:#8bc34a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.jsa-table td:last-child input{background:#8bc34a!important;text-align:center;font-weight:700}.jsa-actions td{text-align:center}
+        .jsa-table .jsa-risk-low{background:#8bc34a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.jsa-table .jsa-risk-medium{background:#ffc107!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.jsa-table .jsa-risk-high{background:#f28c28!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.jsa-table .jsa-risk-extreme{background:#d9534f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.jsa-table .jsa-risk-low input,.jsa-table .jsa-risk-medium input,.jsa-table .jsa-risk-high input,.jsa-table .jsa-risk-extreme input{background:transparent!important;text-align:center;font-weight:700}
+        .risk-matrix-page{break-before:page}.risk-matrix-page table{font-size:8px}.risk-matrix-page h3{margin:4mm 0 1mm;font-size:9px}
+        .risk-low{background:#8bc34a!important}.risk-medium{background:#ffc107!important}.risk-high{background:#f28c28!important}.risk-extreme{background:#d9534f!important}
+        .prework-section .list-group-item{display:grid!important;grid-template-columns:58% 12% 30%;gap:0;min-height:7mm;padding:0!important;border:1px solid #444!important;border-bottom:0!important}
+        .prework-section .list-group-item:last-child{border-bottom:1px solid #444!important}.prework-section .list-group-item>span{padding:1mm}
+        .prework-section .list-group-item .btn-group{display:contents}.prework-section .list-group-item .btn-check+label{border:0!important;border-left:1px solid #444!important;border-radius:0!important;min-width:0;min-height:0;padding:1mm;color:#111!important}
+        .prework-section .list-group-item .form-control{border:0!important;border-left:1px solid #444!important}
+        .print-choice-table{font-size:8px;table-layout:fixed}.print-choice-table th,.print-choice-table td{border:1px solid #444!important;padding:1mm!important}.print-choice-table th.choice-cell,.print-choice-table td.choice-cell{width:12%;text-align:center}.print-choice-table input{width:auto!important;border:0!important}
+      </style>`;
+
+      const pdfSections = [];
+      for (const [pageName, savedPage] of snapshotEntries) {
+        if (pageName === 'risk-assessment.html') {
+          const documentElement = new DOMParser().parseFromString(savedPage.snapshot, 'text/html');
+          const matrix = documentElement.querySelector('.risk-matrix-page');
+          if (matrix) matrix.remove();
+          pdfSections.push({ pageName: 'Pre-work site review', snapshot: documentElement.body.innerHTML });
+
+          const matrixDocument = new DOMParser().parseFromString(savedPage.snapshot, 'text/html');
+          const matrixSection = matrixDocument.querySelector('.risk-matrix-page');
+          pdfSections.push({
+            pageName: 'Risk assessment matrix',
+            snapshot: matrixSection ? matrixSection.outerHTML : '<div class="paper-sheet"><h1 class="paper-title">RISK ASSESSMENT MATRIX</h1></div>'
+          });
+        } else {
+          pdfSections.push({ pageName, snapshot: savedPage.snapshot, fields: savedPage.fields || {} });
+        }
+      }
+      if (pdfSections.length > 7) pdfSections.length = 7;
+
+      let firstPage = true;
+      for (const section of pdfSections) {
+        const pageName = section.pageName;
+        let savedSnapshot = section.snapshot;
+        if (!savedSnapshot) {
+          const savedPage = draft[pageName];
+          const fields = savedPage?.fields || {};
+          const fieldHtml = Object.entries(fields).map(([key, value]) => {
+            const text = escapeHtml(value === true ? 'Yes' : value === false ? 'No' : value || 'Not completed');
+            return `<p><strong>${escapeHtml(prettyKey(key))}:</strong> ${text}</p>`;
+          }).join('');
+          savedSnapshot = `<div class="paper-sheet"><h1 class="paper-title">${escapeHtml(pageName.replace('.html', '').replace(/-/g, ' ').toUpperCase())}</h1>${fieldHtml}</div>`;
+        }
+        const container = document.createElement('div');
+        container.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;margin:0 auto;background:#fff;padding:24px;color:#111;font-family:Arial,sans-serif;overflow:visible';
+        container.innerHTML = `${pdfStyles}<div style="text-align:center;margin-bottom:8px"><img src="logo.jpg" style="width:170px;max-height:72px;object-fit:contain"></div>${savedSnapshot}`
+          .replace(/Innovate\s*(?:&nbsp;|\s)*Engineering\s*(?:&nbsp;|\s)*Solutions/gi, 'Vectra Engineering LTD')
+          .replace(/IES\s*Ltd/gi, '')
+          .replace(/Innovate/g, 'Vectra Engineering LTD');
+        document.body.appendChild(container);
+        if (pageName === 'jsa.html') {
+          const fields = section.fields || {};
+          const selectedFor = (baseName) => {
+            const yesKey = Object.keys(fields).find((key) => key.startsWith(`${baseName}:yes`) || key === `${baseName}:yes`);
+            const noKey = Object.keys(fields).find((key) => key.startsWith(`${baseName}:no`) || key === `${baseName}:no`);
+            if (yesKey && fields[yesKey] === true) return 'YES';
+            if (noKey && fields[noKey] === true) return 'NO';
+            return '';
+          };
+          const adequately = selectedFor('jsa_adequately_controlled');
+          const inadequately = selectedFor('jsa_inadequately_controlled');
+          const table = container.querySelector('.jsa-actions');
+          const rows = table?.querySelectorAll('tbody tr') || [];
+          if (rows[0]) {
+            const cells = rows[0].querySelectorAll('td');
+            if (cells[0]) cells[0].textContent = adequately === 'YES' ? 'YES' : '';
+            if (cells[1]) cells[1].textContent = adequately === 'NO' ? 'NO' : '';
+          }
+          if (rows[1]) {
+            const cells = rows[1].querySelectorAll('td');
+            if (cells[0]) cells[0].textContent = inadequately === 'YES' ? 'YES' : '';
+            if (cells[1]) cells[1].textContent = inadequately === 'NO' ? 'NO' : '';
+          }
+        }
+        container.querySelectorAll('textarea').forEach((control) => {
+          const text = document.createElement('div');
+          text.textContent = control.textContent || control.value || '';
+          const inTable = control.closest('table');
+          if (inTable?.classList.contains('jsa-actions')) {
+            text.style.cssText = 'display:block;width:100%;height:16mm;min-height:16mm;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;padding:1mm;font-size:9px;line-height:1.2';
+            control.replaceWith(text);
+            return;
+          }
+          text.style.cssText = inTable
+            ? 'display:block;width:100%;height:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:1mm;min-height:8mm;font-size:10px'
+            : 'display:block;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:3mm 1mm;min-height:45mm';
+          control.replaceWith(text);
+        });
+        container.querySelectorAll('label').forEach((label) => label.remove());
+        container.querySelectorAll('.jsa-actions').forEach((table) => {
+          const radios = Array.from(table.querySelectorAll('input[type="radio"][name]'));
+          const names = [...new Set(radios.map((radio) => radio.name))];
+          names.forEach((name) => {
+            const group = Array.from(table.querySelectorAll(`input[type="radio"][name="${CSS.escape(name)}"]`));
+            const selected = group.find((radio) => radio.checked);
+            const cell = selected?.closest('td') || group[0]?.closest('td');
+            if (cell) {
+              cell.replaceChildren(document.createTextNode(selected ? (selected.value.toLowerCase() === 'no' ? 'NO' : 'YES') : ''));
+            }
+            group.forEach((radio) => radio.remove());
+          });
+        });
+        const processedRadioNames = new Set();
+        container.querySelectorAll('input[type="radio"]').forEach((control) => {
+          const name = control.name || control.id;
+          if (!name || processedRadioNames.has(name)) {
+            control.remove();
+            return;
+          }
+          processedRadioNames.add(name);
+          const checked = container.querySelector(`input[type="radio"][name="${CSS.escape(name)}"]:checked`);
+          const answer = document.createElement('span');
+          answer.textContent = checked?.value?.toLowerCase() === 'no' ? 'No' : 'Yes';
+          answer.style.cssText = 'display:inline-block;width:100%;text-align:center;font-weight:700';
+          control.parentElement?.replaceChildren(answer);
+          container.querySelectorAll(`input[type="radio"][name="${CSS.escape(name)}"]`).forEach((radio) => {
+            if (radio !== control) radio.remove();
+          });
+        });
+        container.querySelectorAll('input[type="checkbox"]').forEach((control) => {
+          const answer = document.createElement('span');
+          answer.textContent = control.checked ? 'Yes' : '';
+          answer.style.cssText = 'display:inline-block;width:100%;text-align:center';
+          control.replaceWith(answer);
+        });
+        container.querySelectorAll('.risk-low').forEach((cell) => {
+          cell.style.setProperty('background-color', '#8bc34a', 'important');
+          cell.style.setProperty('-webkit-print-color-adjust', 'exact');
+          cell.style.setProperty('print-color-adjust', 'exact');
+        });
+        container.querySelectorAll('.risk-medium').forEach((cell) => {
+          cell.style.setProperty('background-color', '#ffc107', 'important');
+          cell.style.setProperty('-webkit-print-color-adjust', 'exact');
+          cell.style.setProperty('print-color-adjust', 'exact');
+        });
+        container.querySelectorAll('.risk-high').forEach((cell) => {
+          cell.style.setProperty('background-color', '#f28c28', 'important');
+          cell.style.setProperty('-webkit-print-color-adjust', 'exact');
+          cell.style.setProperty('print-color-adjust', 'exact');
+        });
+        container.querySelectorAll('.risk-extreme').forEach((cell) => {
+          cell.style.setProperty('background-color', '#d9534f', 'important');
+          cell.style.setProperty('-webkit-print-color-adjust', 'exact');
+          cell.style.setProperty('print-color-adjust', 'exact');
+        });
+        container.querySelectorAll('.jsa-risk-low').forEach((cell) => {
+          cell.style.setProperty('background-color', '#8bc34a', 'important');
+          cell.style.setProperty('-webkit-print-color-adjust', 'exact');
+          cell.style.setProperty('print-color-adjust', 'exact');
+        });
+        container.querySelectorAll('.jsa-risk-medium').forEach((cell) => {
+          cell.style.setProperty('background-color', '#ffc107', 'important');
+          cell.style.setProperty('-webkit-print-color-adjust', 'exact');
+          cell.style.setProperty('print-color-adjust', 'exact');
+        });
+        container.querySelectorAll('.jsa-risk-high').forEach((cell) => {
+          cell.style.setProperty('background-color', '#f28c30', 'important');
+          cell.style.setProperty('-webkit-print-color-adjust', 'exact');
+          cell.style.setProperty('print-color-adjust', 'exact');
+        });
+        container.querySelectorAll('.jsa-risk-extreme').forEach((cell) => {
+          cell.style.setProperty('background-color', '#d9534f', 'important');
+          cell.style.setProperty('-webkit-print-color-adjust', 'exact');
+          cell.style.setProperty('print-color-adjust', 'exact');
+        });
+
+        try {
+          if (!window.html2canvas) throw new Error('Screenshot renderer unavailable');
+          const canvas = await html2canvas(container, {
+            scale: 1.5,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            windowWidth: 794
+          });
+          if (!firstPage) pdf.addPage();
+          firstPage = false;
+          const pageWidthMm = 194;
+          const pageHeightMm = 277;
+          const scale = Math.min(pageWidthMm / canvas.width, pageHeightMm / canvas.height);
+          const displayWidth = canvas.width * scale;
+          const displayHeight = canvas.height * scale;
+          const x = (210 - displayWidth) / 2;
+          const y = 8;
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, y, displayWidth, displayHeight);
+        } catch (error) {
+          console.error('Unable to capture Job Card section.', error);
+          if (!firstPage) pdf.addPage();
+          firstPage = false;
+          pdf.setFontSize(12);
+          pdf.text(`Section could not be rendered: ${pageName}`, 15, 20);
+        } finally {
+          container.remove();
+        }
+      }
+      return pdf;
+    }
+    async function downloadPdf(submission) {
+      const directPdf = await createVisualPdf(submission);
+      if (directPdf) {
+        const fileName = `Vectra-Job-Card-${String(submission.invoice).replace(/[^a-z0-9-_]/gi, '-') || submission.id}.pdf`;
+        const blob = directPdf.output('blob');
+        const url = URL.createObjectURL(blob);
+        if (navigator.canShare && navigator.share) {
+          try {
+            const file = new File([blob], fileName, { type: 'application/pdf' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: 'Vectra Engineering Job Card',
+                text: `Job Card ${submission.invoice || submission.jobNumber || ''}`,
+                files: [file]
+              });
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              return;
+            }
+          } catch (error) {
+            if (error?.name === 'AbortError') {
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              return;
+            }
+          }
+        }
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          link.remove();
+        }, 100);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      alert('PDF library could not load. Use Print / PDF instead.');
+      renderReport(submission);
+    }
+    async function openEmailSubmission(submission) {
+      const subject = `Submitted Job Card - ${submission.customer}`;
+      const body = `Vectra Engineering LTD Job Card submission\n\nCustomer: ${submission.customer}\nInvoice: ${submission.invoice}\nLocation: ${submission.location}\nSubmitted: ${new Date(submission.createdAt).toLocaleString()}`;
+      const pdf = await createVisualPdf(submission);
+      if (!pdf) {
+        alert('The PDF could not be generated. Use Download PDF or Print / PDF instead.');
+        return;
+      }
+      const fileName = `Vectra-Job-Card-${String(submission.invoice).replace(/[^a-z0-9-_]/gi, '-') || submission.id}.pdf`;
+      const blob = pdf.output('blob');
+      const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+      const downloadFile = () => {
+        const url = URL.createObjectURL(pdfFile);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      const markEmailSent = async () => {
+        const allJobs = JSON.parse(localStorage.getItem('vectraEngineeringJobCards') || '[]');
+        const savedJob = allJobs.find((job) => job.id === submission.id);
+        if (!savedJob) {
+          alert('The PDF was prepared, but the Job Card email status could not be updated.');
+          return;
+        }
+        const saveEmailStatus = (job) => fetch('/api/jobs', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ job: { ...job, emailSent: true }, expectedRevision: job.revision || 0 })
+        });
+        try {
+          let response = await saveEmailStatus(savedJob);
+          if (response.status === 409) {
+            const latestResponse = await fetch('/api/jobs', { cache: 'no-store' });
+            if (!latestResponse.ok) throw new Error('Could not reload the latest Job Card.');
+            const latestJobs = await latestResponse.json();
+            const latestJob = latestJobs.jobs.find((job) => job.id === submission.id);
+            if (!latestJob) throw new Error('The Job Card no longer exists.');
+            if (latestJob.emailSent) {
+              const updated = allJobs.map((job) => job.id === submission.id ? latestJob : job);
+              localStorage.setItem('vectraEngineeringJobCards', JSON.stringify(updated));
+              submission.emailSent = true;
+              return;
+            }
+            response = await saveEmailStatus(latestJob);
+          }
+          if (!response.ok) {
+            const result = await response.json().catch(() => ({}));
+            throw new Error(result.error || 'Could not update the email status.');
+          }
+          const result = await response.json();
+          const updatedJob = { ...savedJob, ...result.job, emailSent: true };
+          const updated = allJobs.map((job) => job.id === submission.id ? updatedJob : job);
+          localStorage.setItem('vectraEngineeringJobCards', JSON.stringify(updated));
+          submission.emailSent = true;
+        } catch (error) {
+          console.error('Could not update email status.', error);
+          alert(`The PDF was prepared, but the Job Card email status could not be updated.\n\n${error.message}`);
+        }
+      };
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile && navigator.canShare && navigator.share && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({
+            title: subject,
+            text: body,
+            files: [pdfFile]
+          });
+          await markEmailSent();
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+        }
+      }
+      await markEmailSent();
+      downloadFile();
+    }
+    window.deleteSubmission = async (id) => {
+      if (!confirm('Delete this submission?')) return;
+      const response = await fetch(`/api/jobs?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!response.ok) { alert('Could not delete this Job Card.'); return; }
+      jobs = jobs.filter((job) => job.id !== id);
+      localStorage.setItem('vectraEngineeringJobCards', JSON.stringify(jobs));
+      submissions = submissions.filter((submission) => submission.id !== id);
+      working = jobs.filter((job) => job.status === 'working');
+      renderList();
+    };
+    window.printOneSubmission = (id) => renderReport(submissions.find((submission) => submission.id === id));
+    window.downloadPdfSubmission = (id) => downloadPdf(submissions.find((submission) => submission.id === id));
+    window.emailSubmission = (id) => {
+      const submission = submissions.find((item) => item.id === id);
+      openEmailSubmission(submission);
+    };
+    function renderList() {
+      const search = (document.getElementById('jobSearch')?.value || '').trim().toLowerCase();
+      const activeTab = document.querySelector('#jobTabs .active')?.dataset.tab || 'working';
+      const visibleWorking = working.filter((job) => {
+        const fields = job.pages?.['new-submission.html']?.fields || {};
+        return !search || `${fields.invoice || ''} ${fields.customer || ''}`.toLowerCase().includes(search);
+      });
+      const visibleSubmissions = submissions.filter((submission) => {
+        return !search || `${submission.invoice || ''} ${submission.customer || ''}`.toLowerCase().includes(search);
+      });
+      const workingHtml = visibleWorking.map((job) => {
+        const fields = job.pages?.['new-submission.html']?.fields || {};
+        const progress = Object.keys(job.pages || {}).length;
+        return `<article class="card border-warning shadow-sm mb-3"><div class="card-body"><div class="d-flex flex-wrap gap-2 justify-content-between align-items-start"><div><span class="badge text-bg-warning mb-2">Draft / In Progress - Job ${job.jobNumber || 1}</span><h2 class="h5 mb-1">${escapeHtml(fields.customer || 'Customer not entered')}</h2><p class="text-muted mb-1">${escapeHtml(fields.location || 'No site location')} &middot; ${escapeHtml(fields.invoice || 'No invoice number')}</p><small class="text-muted">Created ${new Date(job.createdAt || job.updatedAt).toLocaleString()} &middot; ${progress} section${progress === 1 ? '' : 's'} started &middot; Updated ${new Date(job.updatedAt).toLocaleString()}</small></div><div class="d-flex flex-wrap gap-2 no-print"><a class="btn btn-warning" href="new-submission.html?job=${encodeURIComponent(job.id)}">Reopen draft</a><button class="btn btn-outline-danger" onclick="deleteSubmission('${job.id}')">Delete</button></div></div></div></article>`;
+      }).join('');
+      const submittedHtml = visibleSubmissions.map((submission) => `<article class="card border-0 shadow-sm mb-3"><div class="card-body"><div class="d-flex flex-wrap gap-2 justify-content-between align-items-start"><div><span class="badge text-bg-success mb-2">Submitted Job ${submission.jobNumber || 1}</span><h2 class="h5 mb-1">${escapeHtml(submission.customer)}</h2><p class="text-muted mb-1">${escapeHtml(submission.location)} &middot; ${escapeHtml(submission.invoice)}</p><small class="text-muted">Submitted ${new Date(submission.createdAt).toLocaleString()}</small></div><div class="d-flex flex-wrap gap-2 no-print"><a class="btn btn-warning" href="new-submission.html?job=${encodeURIComponent(submission.id)}&edit=1">Edit</a><button class="btn btn-outline-primary" onclick="downloadPdfSubmission('${submission.id}')">Download PDF</button><button class="btn btn-success" onclick="emailSubmission('${submission.id}')">Email Job Card</button><button class="btn btn-outline-danger" onclick="deleteSubmission('${submission.id}')" aria-label="Delete submission"><i class="bi bi-trash"></i></button></div></div></div></article>`).join('');
+      list.innerHTML = activeTab === 'working'
+        ? `<h2 class="h5 fw-bold mt-3">Draft / In Progress</h2>${workingHtml || '<p class="text-muted">No matching Job Cards.</p>'}`
+        : `<h2 class="h5 fw-bold mt-3">Submitted Jobs</h2>${submittedHtml || '<p class="text-muted">No matching submitted Job Cards.</p>'}`;
+    }
+    window.addEventListener('vectra-jobs-loaded', (event) => {
+      jobs = event.detail || [];
+      submissions = jobs.filter((job) => job.status === 'submitted').map((job) => {
+        const fields = job.pages?.['new-submission.html']?.fields || {};
+        return { id: job.id, jobNumber: job.jobNumber || 0, createdAt: job.updatedAt, customer: fields.customer || 'Customer not entered', invoice: fields.invoice || 'No invoice number', location: fields.location || 'No site location', draft: job.pages, emailSent: job.emailSent === true };
+      });
+      working = jobs.filter((job) => job.status === 'working');
+      localStorage.setItem('vectraEngineeringJobCards', JSON.stringify(jobs));
+      renderList();
+    });
+
+    async function refreshJobsFromServer() {
+      try {
+        const response = await fetch('/api/jobs', { cache: 'no-store' });
+        if (response.status === 401) {
+          window.location.replace('login.html');
+          return;
+        }
+        if (!response.ok) throw new Error('Could not load Job Cards.');
+        const data = await response.json();
+        const pendingJobs = readJobs().filter((job) => job.syncPending);
+        const jobsById = new Map((data.jobs || []).map((job) => [job.id, job]));
+        pendingJobs.forEach((job) => jobsById.set(job.id, job));
+        jobs = Array.from(jobsById.values()).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+        submissions = jobs.filter((job) => job.status === 'submitted').map((job) => {
+          const fields = job.pages?.['new-submission.html']?.fields || {};
+          return { id: job.id, jobNumber: job.jobNumber || 0, createdAt: job.updatedAt, customer: fields.customer || 'Customer not entered', invoice: fields.invoice || 'No invoice number', location: fields.location || 'No site location', draft: job.pages, emailSent: job.emailSent === true };
+        });
+        working = jobs.filter((job) => job.status === 'working');
+        localStorage.setItem('vectraEngineeringJobCards', JSON.stringify(jobs));
+        renderList();
+      } catch (error) {
+        console.error(error);
+        renderList();
+      }
+    }
+
     renderList();
+    refreshJobsFromServer();
+    document.getElementById('jobSearch')?.addEventListener('input', renderList);
+    document.querySelectorAll('#jobTabs button').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('#jobTabs button').forEach((item) => item.classList.remove('active'));
+        button.classList.add('active');
+        renderList();
+      });
+    });
+    const shareJobId = new URLSearchParams(location.search).get('share');
+    if (shareJobId) {
+      const shareSubmission = submissions.find((item) => item.id === shareJobId);
+      if (shareSubmission) {
+        document.querySelector('#jobTabs [data-tab="completed"]')?.click();
+        setTimeout(() => openEmailSubmission(shareSubmission), 500);
+      }
+    }
   </script>
 </body>
 </html>
+
