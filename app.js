@@ -509,10 +509,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   const activeJobId = currentJobId();
   document.querySelectorAll("a[href]:not([href^='#']):not([href^='mailto:'])").forEach((link) => {
-    if (activeJobId && /\.html(?:$|\?)/i.test(link.getAttribute("href") || "")) {
+    if (activeJobId && pageKey() !== "submissions.html" && /\.html(?:$|\?)/i.test(link.getAttribute("href") || "")) {
       const target = new URL(link.getAttribute("href"), location.href);
-      target.searchParams.set("job", activeJobId);
-      link.href = `${target.pathname.split("/").pop()}${target.search}${target.hash}`;
+      if (!target.searchParams.has("job")) {
+        target.searchParams.set("job", activeJobId);
+        link.href = `${target.pathname.split("/").pop()}${target.search}${target.hash}`;
+      }
     }
     link.addEventListener("click", saveBeforeNavigation);
   });
